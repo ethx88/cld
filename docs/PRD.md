@@ -1,0 +1,24 @@
+# CLD — yêu cầu sản phẩm
+
+## Mục tiêu và phạm vi
+
+Dựng bộ lịch print-on-demand từ cấu hình JSON, có thể kiểm lại từng mặt in trước khi người duyệt và chủ dự án quyết định. CLI chạy cục bộ bằng Python/Pillow và font có sẵn; không cần tài khoản nhà in hay mạng để dựng. Hỗ trợ các chuẩn Printify/Dreamship đang lưu trong repo, không tự đoán thông số còn thiếu.
+
+## Các luồng chính
+
+- `new` tạo mẫu cấu hình; `check` kiểm cấu hình, lịch, chuẩn và bố cục; `build` tạo file in, contact sheet và manifest gắn với nội dung.
+- `review`/`verdict` thu phiếu duyệt cho đúng bản dựng. `package --draft` đóng gói bản nháp có nhãn không bán; bản thường phải qua các chốt readiness và phiếu duyệt.
+- Chủ dự án duyệt ý tưởng, quyền sử dụng ảnh, nội dung và bản in. Script không đặt hàng, không tải lên nhà in, không xác thực lời tự khai.
+
+## Tiêu chí nghiệm thu
+
+- Mặt in đúng số, tên, pixel, RGB đặc, DPI cả X/Y đọc từ file thực tế, kích thước file trong giới hạn; chuẩn riêng phải khớp dữ liệu nhà in đã ghim.
+- Ngày, thứ, ngày lễ và pha trăng (nếu bật) đúng dữ liệu; chữ không lấn vùng cấm, nền phủ tràn lề.
+- Gói nháp hiển thị rõ trạng thái; thay đổi nội dung làm đổi hash và vô hiệu phiếu duyệt cũ. Cải tiến không liên quan đến hình ảnh phải giữ nguyên mặt in và hash hợp lệ.
+- Thông báo lỗi chỉ đúng chốt đang thất bại. Kiểm thử bằng dữ liệu tổng hợp, chạy qua CLI và đọc lại file; không suy diễn từ kết quả dựng sang chất lượng in thực tế.
+
+## Chưa xác minh / ngoài phạm vi
+
+Chưa có bản in thử vật lý. Chuẩn nhà in là snapshot được ghi ngày trong repo, không phải xác nhận catalog hiện tại. Quyền ảnh, chất lượng thẩm mỹ, người duyệt và an toàn lúc in vẫn cần con người. Không tự động hóa đăng bán, thanh toán, đặt in hoặc tải ảnh lên dịch vụ bên ngoài.
+
+Nhật ký nghiệm thu và đầu việc tiếp theo: [PHASES.md](PHASES.md).

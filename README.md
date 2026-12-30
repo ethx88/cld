@@ -42,10 +42,12 @@ Kết quả:
 | Kiểm | Cách |
 |---|---|
 | Ngày, thứ, ngày lễ | Từng ô đã vẽ được so với một cách tính thứ hai (Zeller, so khớp luật lễ) |
-| Đủ file, đúng pixel, RGB không trong suốt, DPI, dưới 100 MB | Đọc lại file PNG thật |
+| Đủ file, đúng pixel, RGB không trong suốt, DPI cả hai trục, dưới 100 MB | Đọc lại file PNG/JPEG thật |
 | Phủ kín tràn lề | Lớp nền phải đặc 100%; ảnh có phần trong suốt bị từ chối |
 | Chữ trong vùng an toàn, chừa lỗ treo, gáy, ô nhãn bìa sau | So điểm ảnh của lớp chữ với mặt nạ vùng cho phép |
 | Chữ không vừa ô, ký tự font không vẽ được, chữ dưới 6 pt | Báo lỗi, không cắt bớt |
+
+DPI của **file in đã dựng** phải đúng trên cả trục ngang (X) và dọc (Y), theo quy tắc làm tròn hiện có. PNG cần mật độ tuyệt đối (pHYs); JPEG do script dựng cần JFIF có đơn vị inch hoặc cm, không chỉ EXIF. Chốt này không áp dụng cho siêu dữ liệu của ảnh nghệ thuật đầu vào.
 
 Script không kiểm nội dung ảnh: phần quan trọng nằm dưới gáy hay lỗ treo, bản quyền, gu. Đó là việc của người xem.
 
