@@ -3,6 +3,7 @@ import calendar
 import datetime as dt
 import hashlib
 import json
+import math
 import re
 import shutil
 import tempfile
@@ -139,8 +140,16 @@ def verify_files(folder, spec, hashes=None):
                 bad.append(f"{name}: {image.size} px, expected {spec['canvas_px']}")
             if image.mode != "RGB":
                 bad.append(f"{name}: mode {image.mode}, expected opaque RGB")
-            if round(image.info.get("dpi", (0, 0))[0]) != spec["dpi"]:
-                bad.append(f"{name}: DPI {image.info.get('dpi')}")
+            dpi = image.info.get("dpi")
+            # Generated JPEGs carry absolute JFIF density. An EXIF-only
+            # readback may report X for both axes, hiding an invalid Y.
+            if image.format == "JPEG" and image.info.get("jfif_unit") not in (1, 2):
+                bad.append(f"{name}: DPI requires absolute JFIF density (inch or cm)")
+            elif not (isinstance(dpi, (tuple, list)) and len(dpi) == 2
+                      and all(isinstance(axis, (int, float)) and not isinstance(axis, bool)
+                              and math.isfinite(axis) and axis > 0 and round(axis) == spec["dpi"]
+                              for axis in dpi)):
+                bad.append(f"{name}: DPI {dpi}, expected {spec['dpi']} on both axes (X and Y)")
         if path.stat().st_size > spec["max_bytes"]:
             bad.append(f"{name}: over {spec['max_bytes']} bytes")
         if hashes and sha(path) != hashes[name]:
