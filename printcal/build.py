@@ -6,6 +6,7 @@ import json
 import math
 import re
 import shutil
+import stat
 import tempfile
 from pathlib import Path
 
@@ -192,6 +193,41 @@ def check_layout(data, spec, base):
     return warnings
 
 
+def preserve_review_sheet(final, work, digest):
+    """Keep the editable sheet in a freshly rendered, identical-digest build."""
+    if final.is_symlink():
+        raise Problem("build: cannot preserve review in a symlinked build directory")
+    sheet = final / "review-blank.json"
+    try:
+        mode = sheet.lstat().st_mode
+    except FileNotFoundError:
+        return
+    except OSError as error:
+        raise Problem(f"build: cannot inspect review sheet: {error}")
+    if not stat.S_ISREG(mode):
+        raise Problem(f"build: review sheet is not a regular file: {sheet}")
+
+    manifest_path = final / "manifest.json"
+    try:
+        if not stat.S_ISREG(manifest_path.lstat().st_mode):
+            raise Problem("build: cannot preserve review without a regular previous manifest")
+        previous = json.loads(manifest_path.read_text())
+    except (OSError, ValueError) as error:
+        raise Problem(f"build: cannot read previous manifest to preserve review: {error}")
+    if not isinstance(previous, dict) or previous.get("hash") != digest:
+        raise Problem("build: cannot preserve review for a different full build digest")
+
+    # Carry the user's editable file, not a parsed/rewritten verdict, into
+    # the validated staging directory before removing the old build.
+    target = work / sheet.name
+    try:
+        shutil.copy2(sheet, target, follow_symlinks=False)
+        if not stat.S_ISREG(target.lstat().st_mode):
+            raise Problem("build: staged review sheet is not a regular file")
+    except OSError as error:
+        raise Problem(f"build: cannot preserve review sheet: {error}")
+
+
 def build(data, template, spec, base, root=ROOT, log=lambda text: None):
     check(data)
     months, rules, labels = plan(data)
@@ -223,7 +259,8 @@ def build(data, template, spec, base, root=ROOT, log=lambda text: None):
                     "warnings": warnings, "not_ready": readiness(data), "assumptions": template.get("assumptions", [])}
         (work / "manifest.json").write_text(json.dumps(manifest, indent=1))
         final = parent / digest[:12]
-        if final.exists():
+        if final.exists() or final.is_symlink():
+            preserve_review_sheet(final, work, digest)
             shutil.rmtree(final)
         work.chmod(0o755)
         work.rename(final)
