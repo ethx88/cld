@@ -1,0 +1,34 @@
+"""package: rebuild, apply the sale gates, copy the upload files."""
+import json
+import shutil
+
+from . import ROOT, Problem, build, review
+
+
+def package(path, data, template, spec, base, draft=False, root=ROOT, log=lambda text: None):
+    folder, manifest = build.build(data, template, spec, base, root, log)
+    if not draft:
+        gaps = manifest["not_ready"] + manifest["warnings"] + review.stored(path, data, manifest["hash"])
+        if gaps:
+            raise Problem(gaps + ["(use --draft for a package that is clearly marked not for sale)"])
+    name = f"{data['id']}-{data['year']}-{data['start_month']:02d}" + ("-draft" if draft else "")
+    out = root / "out" / name
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    shutil.copytree(folder / "files", out / "upload")
+    shutil.copytree(folder / "preview", out / "preview")
+    shutil.copy(folder / "manifest.json", out)
+    bad = build.verify_files(out / "upload", spec, manifest["files"])
+    if bad:
+        raise Problem(bad)
+    lines = ["DRAFT - NOT FOR SALE" if draft else "Ready for the owner's approval (not approved, not published)", "",
+             f"{data['title']}: {template['printer']['name']} {template['product']}, {data['size']}, "
+             + (f"provider {data.get('provider') or 'not chosen'}, " if template.get("providers") else "")
+             + f"variant ids {spec['variant_ids']}",
+             f"Upload each file in upload/ to the print area with the same name ({len(manifest['files'])} files).", ""]
+    if draft:
+        lines += ["Open items:"] + [f"- {g}" for g in manifest["not_ready"] + manifest["warnings"]] + ["- no accepted review checked", ""]
+    lines += ["Assumptions to confirm on a physical proof:"] + [f"- {a}" for a in manifest["assumptions"]]
+    (out / "OPEN.txt").write_text("\n".join(lines) + "\n")
+    return out, manifest

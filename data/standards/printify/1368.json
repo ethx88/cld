@@ -1,0 +1,45 @@
+{
+ "source": "Printify product designer SVG for blueprint 1368, read 2026-12-25 (safe lines, hanging hole, reserved label).",
+ "units": "pixels of the print file",
+ "sizes": {
+  "11x8.5": {
+   "dpi": 300,
+   "canvas_px": [3375, 2625],
+   "trim_in": [11, 8.5],
+   "bleed_in": 0.125,
+   "faces": {
+    "spiral_top": {"safe": [61.12, 143.8, 3313.88, 2563.88], "keepout": [{"shape": "circle", "cx": 1687.5, "cy": 2516.63, "r": 47.25}]},
+    "spiral_bottom": {"safe": [61.12, 61.12, 3313.88, 2481.2], "keepout": [{"shape": "circle", "cx": 1687.5, "cy": 108.37, "r": 47.25}]},
+    "back": {"safe": [61.12, 143.8, 3313.88, 2563.88], "keepout": [{"shape": "circle", "cx": 1687.5, "cy": 2516.62, "r": 47.25}, {"shape": "rect", "box": [3035.04, 2286.79, 3375.0, 2625.0]}]}
+   },
+   "pages": [
+    ["front_cover", "cover", null, "spiral_top"],
+    ["january", "art", 0, "spiral_bottom"],
+    ["january_grid", "grid", 0, "spiral_top"],
+    ["february", "art", 1, "spiral_bottom"],
+    ["february_grid", "grid", 1, "spiral_top"],
+    ["march", "art", 2, "spiral_bottom"],
+    ["march_grid", "grid", 2, "spiral_top"],
+    ["april", "art", 3, "spiral_bottom"],
+    ["april_grid", "grid", 3, "spiral_top"],
+    ["may", "art", 4, "spiral_bottom"],
+    ["may_grid", "grid", 4, "spiral_top"],
+    ["june", "art", 5, "spiral_bottom"],
+    ["june_grid", "grid", 5, "spiral_top"],
+    ["july", "art", 6, "spiral_bottom"],
+    ["july_grid", "grid", 6, "spiral_top"],
+    ["august", "art", 7, "spiral_bottom"],
+    ["august_grid", "grid", 7, "spiral_top"],
+    ["september", "art", 8, "spiral_bottom"],
+    ["september_grid", "grid", 8, "spiral_top"],
+    ["october", "art", 9, "spiral_bottom"],
+    ["october_grid", "grid", 9, "spiral_top"],
+    ["november", "art", 10, "spiral_bottom"],
+    ["november_grid", "grid", 10, "spiral_top"],
+    ["december", "art", 11, "spiral_bottom"],
+    ["december_grid", "grid", 11, "spiral_top"],
+    ["back_cover", "back", null, "back"]
+   ]
+  }
+ }
+}

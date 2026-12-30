@@ -1,0 +1,218 @@
+{
+  "id": "wall-calendar-11x17",
+  "item_id": 1244,
+  "product": "item 1244",
+  "name": "Wall Calendar 11x17",
+  "source": {
+    "read": "2026-12-30",
+    "url": "https://app.dreamship.com (product catalog, print templates)",
+    "note": "File keys, variant ids and measured safe area, holes, barcode and coil; see docs/dreamship.md"
+  },
+  "sizes": {
+    "11x17": {
+      "dpi": 300,
+      "canvas_px": [
+        3375,
+        5175
+      ],
+      "canvas_mm": [
+        285.75,
+        438.15
+      ],
+      "trim_in": [
+        11,
+        17
+      ],
+      "bleed_in": 0.125,
+      "variant_ids": [
+        27531
+      ],
+      "view_box": [
+        810.0,
+        1242.0
+      ],
+      "geometries": {
+        "cover": {
+          "safe": [
+            22.8,
+            44.16,
+            787.2,
+            1220.64
+          ],
+          "keepout": [
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                810.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                1216.8,
+                810.0,
+                1242.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        },
+        "month": {
+          "safe": [
+            22.8,
+            44.16,
+            787.2,
+            1220.64
+          ],
+          "keepout": [
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                810.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                1216.8,
+                810.0,
+                1242.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        },
+        "back": {
+          "safe": [
+            22.8,
+            44.16,
+            787.2,
+            1220.64
+          ],
+          "keepout": [
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                810.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                1216.8,
+                810.0,
+                1242.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        }
+      },
+      "pages": [
+        {
+          "position": "cover",
+          "role": "cover",
+          "geometry": "cover"
+        },
+        {
+          "position": "pg1",
+          "role": "month",
+          "geometry": "month",
+          "month": 0
+        },
+        {
+          "position": "pg2",
+          "role": "month",
+          "geometry": "month",
+          "month": 1
+        },
+        {
+          "position": "pg3",
+          "role": "month",
+          "geometry": "month",
+          "month": 2
+        },
+        {
+          "position": "pg4",
+          "role": "month",
+          "geometry": "month",
+          "month": 3
+        },
+        {
+          "position": "pg5",
+          "role": "month",
+          "geometry": "month",
+          "month": 4
+        },
+        {
+          "position": "pg6",
+          "role": "month",
+          "geometry": "month",
+          "month": 5
+        },
+        {
+          "position": "pg7",
+          "role": "month",
+          "geometry": "month",
+          "month": 6
+        },
+        {
+          "position": "pg8",
+          "role": "month",
+          "geometry": "month",
+          "month": 7
+        },
+        {
+          "position": "pg9",
+          "role": "month",
+          "geometry": "month",
+          "month": 8
+        },
+        {
+          "position": "pg10",
+          "role": "month",
+          "geometry": "month",
+          "month": 9
+        },
+        {
+          "position": "pg11",
+          "role": "month",
+          "geometry": "month",
+          "month": 10
+        },
+        {
+          "position": "pg12",
+          "role": "month",
+          "geometry": "month",
+          "month": 11
+        },
+        {
+          "position": "back",
+          "role": "back",
+          "geometry": "back"
+        }
+      ]
+    }
+  },
+  "assumptions": [
+    "Geometry is measured from the official 300 dpi print templates from Dreamship (app.dreamship.com), read 2026-12-30; no physical proof has been printed.",
+    "Bleed 0.125 in is derived from the file size (finished size plus 0.25 in each way); the templates do not label a bleed or trim line.",
+    "All 14 pages of the PDF carry the same label; reading pg1..pg12 as one month each (picture above grid) is this tool's assumption.",
+    "The templates mark no hole or binding area, so the bound edge is unknown (the wider top safe margin only suggests the top). A 105 px strip is kept clear at both the top and the bottom; inferred, check a physical proof."
+  ]
+}

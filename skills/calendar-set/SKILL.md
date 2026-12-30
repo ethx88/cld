@@ -1,0 +1,61 @@
+---
+name: calendar-set
+description: Làm một bộ lịch in (Printify hoặc Dreamship) từ nghiên cứu người mua tới gói file. Agent viết một file JSON trong sets/, script kiểm, dựng và đóng gói. Không đăng Printify/Dreamship/Etsy, không đặt in, không chi tiền.
+---
+
+# Viết một bộ lịch
+
+Chạy từ thư mục gốc: `python3 -B pcal.py ...`. Nói với chủ dự án bằng tiếng Việt; chữ in trên lịch theo ngôn ngữ người mua.
+
+## Thứ tự
+
+1. **Nghiên cứu.** Ai mua, ai dùng, họ làm gì với tờ lịch. Cần ba loại bằng chứng: `use`, `buyer`, `counter` (lý do có thể không bán được), từ ít nhất hai trang bạn đã tự mở và đọc. Bài bán hàng của nhà cung cấp công cụ là bằng chứng yếu, ghi vào `limitation`. Không bịa.
+2. **Chủ dự án chọn.** Bạn không tự điền `research.selection`.
+3. **Viết JSON.** `new <id>`, rồi sửa.
+4. **check, build.** Mở `preview/contact.png` và `contact-guides.png`; mở vài file trong `files/` ở cỡ thật.
+5. **Người khác duyệt.** `review`, người xem (lượt làm việc khác) điền phiếu, `verdict`. Người viết không tự duyệt.
+6. **package.** Chưa đủ điều kiện thì `package --draft` và nói rõ đó là nháp.
+
+## File JSON
+
+```json
+{
+  "id": "my-set", "title": "…", "written_by": "tên lượt làm việc của bạn",
+  "template": "1368", "size": "11x8.5", "provider": "99",
+  "year": 2027, "start_month": 1, "week_start": "sunday",
+  "holidays": ["us"],
+  "events": [{"date": "03-20", "label": "…"}, {"date": "2027-09-01", "label": "…"}],
+  "theme": {"paper": "#FBF8F2", "ink": "#22262B", "accent": "#2F5D50", "rule": "#8C918C", "holiday": "#8A3B12"},
+  "cover": {"title": "…", "subtitle": "…", "art": {"file": "art/my-set/cover.png", "rights": "…"}},
+  "months": [{"art": {"file": "art/my-set/01.png", "focus": [0.5, 0.5], "rights": "…"}, "caption": ""}],
+  "back": {"title": "…", "note": "…"},
+  "research": {
+    "buyer": "…", "user": "…",
+    "evidence": [{"kind": "use", "source": "https://…", "date": "2026-12-25", "observation": "…", "limitation": "…"}],
+    "selection": null
+  }
+}
+```
+
+- `printer`: nhà in, mặc định `printify`; dữ liệu ở `data/printers/`. Với `dreamship`: template, khổ và điểm còn phải xác nhận ở `docs/dreamship.md`; không có `provider`.
+- `moon_phases`: `true` để vẽ bốn pha trăng chính, mặc định tắt; `moon_timezone` mặc định `America/New_York`. Chỉ bật khi chủ dự án yêu cầu.
+- `months` đúng 12 mục theo **thứ tự của lịch**: mục đầu là tháng bắt đầu.
+- `events`: `MM-DD` lặp mỗi năm, `YYYY-MM-DD` một lần. Nhãn ngắn; không vừa ô thì build báo lỗi.
+- Chữ in (tiêu đề, năm trong phụ đề) không tự đổi theo `--year`. Đổi năm thì sửa lại chữ; lịch vắt hai năm ghi cả hai (`2027-2028`), nếu không `package` từ chối.
+- Chưa có ảnh: `{"placeholder": "hills"}`. Ảnh giữ chỗ không bao giờ đóng gói bán được.
+- Đường dẫn `file` tính từ thư mục chứa file JSON.
+
+## Ảnh
+
+- Canvas 3375x2625 (tỉ lệ 9:7). Ảnh được cắt cho phủ kín; `focus` chọn phần giữ lại. Cần ít nhất 250 dpi sau khi phủ (khoảng 2813x2188 px).
+- Trang ảnh tháng: gáy che khoảng 0.5 in phía **dưới**, lỗ treo ở giữa phía **trên**. Bìa trước ngược lại. Không đặt mặt, chữ hay chi tiết chính ở đó.
+- Bìa trước có khung tiêu đề ở khoảng 1/4 phía dưới: chủ thể nằm cao hơn.
+- Tự vẽ hoặc sinh bằng `image-use`. Không dùng tác phẩm, nhân vật, thương hiệu hay người thật của người khác; không đưa tên hoạ sĩ còn sống vào prompt. `rights` ghi: ai tạo, công cụ, ngày, prompt hoặc file nguồn.
+- Chữ trong ảnh không được kiểm: đừng để ảnh chứa chữ.
+- Thêm vào prompt `no painted border, no frame and no paper margin`, nếu không model hay vẽ viền giấy.
+- Ảnh sinh ra khoảng 1428x1102 đến 1536x1024, chưa đủ 250 dpi: cần upscale và ghi bước đó vào `rights`.
+- Điểm mở, chờ in thử: ảnh gốc khoảng 1428 px nên chi tiết thật chỉ khoảng 127 dpi, upscale không thêm chi tiết. Chưa sửa; xem bản in thử rồi mới quyết.
+
+## Người duyệt
+
+Mở contact sheet và từng file, mở lại trang bằng chứng, đối chiếu vài ngày lễ với nguồn ngoài. Mỗi câu trả lời ghi đã thấy gì. `reviewer` chỉ đúng lượt làm việc của bạn. Phiếu gắn với hash của file in và toàn bộ file JSON: đổi gì cũng phải xem lại.

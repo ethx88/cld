@@ -1,0 +1,916 @@
+{
+  "id": "wall-calendar",
+  "item_id": 1181,
+  "product": "item 1181",
+  "name": "Wall Calendar",
+  "source": {
+    "read": "2026-12-30",
+    "url": "https://app.dreamship.com (product catalog, print templates)",
+    "note": "File keys, variant ids and measured safe area, holes, barcode and coil; see docs/dreamship.md"
+  },
+  "sizes": {
+    "11x8.5": {
+      "dpi": 300,
+      "canvas_px": [
+        3375,
+        2625
+      ],
+      "canvas_mm": [
+        285.75,
+        222.25
+      ],
+      "trim_in": [
+        11,
+        8.5
+      ],
+      "bleed_in": 0.125,
+      "variant_ids": [
+        25615
+      ],
+      "view_box": [
+        810.0,
+        630.0
+      ],
+      "geometries": {
+        "cover": {
+          "safe": [
+            18.72,
+            17.76,
+            791.28,
+            611.28
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 403.68,
+              "cy": 596.88,
+              "r": 5.76
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                810.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            }
+          ]
+        },
+        "art": {
+          "safe": [
+            18.72,
+            17.76,
+            791.28,
+            611.28
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 402.96,
+              "cy": 30.48,
+              "r": 6.72
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                604.8,
+                810.0,
+                630.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        },
+        "grid": {
+          "safe": [
+            18.72,
+            17.76,
+            791.28,
+            611.28
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 398.64,
+              "cy": 598.08,
+              "r": 6.72
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                810.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            }
+          ]
+        },
+        "back": {
+          "safe": [
+            18.72,
+            17.76,
+            791.28,
+            611.28
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 403.2,
+              "cy": 30.6,
+              "r": 6.84
+            },
+            {
+              "shape": "rect",
+              "box": [
+                717.36,
+                515.52,
+                794.64,
+                592.8
+              ]
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                810.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                604.8,
+                810.0,
+                630.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        }
+      },
+      "pages": [
+        {
+          "position": "cover_11",
+          "role": "cover",
+          "geometry": "cover"
+        },
+        {
+          "position": "pg1_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 0
+        },
+        {
+          "position": "pg2_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 0
+        },
+        {
+          "position": "pg3_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 1
+        },
+        {
+          "position": "pg4_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 1
+        },
+        {
+          "position": "pg5_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 2
+        },
+        {
+          "position": "pg6_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 2
+        },
+        {
+          "position": "pg7_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 3
+        },
+        {
+          "position": "pg8_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 3
+        },
+        {
+          "position": "pg9_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 4
+        },
+        {
+          "position": "pg10_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 4
+        },
+        {
+          "position": "pg11_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 5
+        },
+        {
+          "position": "pg12_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 5
+        },
+        {
+          "position": "pg13_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 6
+        },
+        {
+          "position": "pg14_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 6
+        },
+        {
+          "position": "pg15_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 7
+        },
+        {
+          "position": "pg16_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 7
+        },
+        {
+          "position": "pg17_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 8
+        },
+        {
+          "position": "pg18_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 8
+        },
+        {
+          "position": "pg19_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 9
+        },
+        {
+          "position": "pg20_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 9
+        },
+        {
+          "position": "pg21_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 10
+        },
+        {
+          "position": "pg22_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 10
+        },
+        {
+          "position": "pg23_11",
+          "role": "art",
+          "geometry": "art",
+          "month": 11
+        },
+        {
+          "position": "pg24_11",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 11
+        },
+        {
+          "position": "back_11",
+          "role": "back",
+          "geometry": "back"
+        }
+      ]
+    },
+    "12x12": {
+      "dpi": 300,
+      "canvas_px": [
+        3675,
+        3675
+      ],
+      "canvas_mm": [
+        311.15,
+        311.15
+      ],
+      "trim_in": [
+        12,
+        12
+      ],
+      "bleed_in": 0.125,
+      "variant_ids": [
+        26989
+      ],
+      "view_box": [
+        882.0,
+        882.0
+      ],
+      "geometries": {
+        "cover": {
+          "safe": [
+            13.92,
+            13.92,
+            868.08,
+            868.08
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 441.12,
+              "cy": 848.4,
+              "r": 5.76
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                882.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            }
+          ]
+        },
+        "art": {
+          "safe": [
+            13.92,
+            13.92,
+            868.08,
+            868.08
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 441.12,
+              "cy": 33.36,
+              "r": 5.76
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                856.8,
+                882.0,
+                882.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        },
+        "grid": {
+          "safe": [
+            13.92,
+            13.92,
+            868.08,
+            868.08
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 441.12,
+              "cy": 848.4,
+              "r": 5.76
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                882.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            }
+          ]
+        },
+        "back": {
+          "safe": [
+            13.92,
+            13.92,
+            868.08,
+            868.08
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 441.12,
+              "cy": 848.4,
+              "r": 5.76
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                882.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                856.8,
+                882.0,
+                882.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        }
+      },
+      "pages": [
+        {
+          "position": "cover_12",
+          "role": "cover",
+          "geometry": "cover"
+        },
+        {
+          "position": "pg1_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 0
+        },
+        {
+          "position": "pg2_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 0
+        },
+        {
+          "position": "pg3_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 1
+        },
+        {
+          "position": "pg4_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 1
+        },
+        {
+          "position": "pg5_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 2
+        },
+        {
+          "position": "pg6_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 2
+        },
+        {
+          "position": "pg7_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 3
+        },
+        {
+          "position": "pg8_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 3
+        },
+        {
+          "position": "pg9_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 4
+        },
+        {
+          "position": "pg10_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 4
+        },
+        {
+          "position": "pg11_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 5
+        },
+        {
+          "position": "pg12_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 5
+        },
+        {
+          "position": "pg13_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 6
+        },
+        {
+          "position": "pg14_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 6
+        },
+        {
+          "position": "pg15_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 7
+        },
+        {
+          "position": "pg16_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 7
+        },
+        {
+          "position": "pg17_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 8
+        },
+        {
+          "position": "pg18_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 8
+        },
+        {
+          "position": "pg19_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 9
+        },
+        {
+          "position": "pg20_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 9
+        },
+        {
+          "position": "pg21_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 10
+        },
+        {
+          "position": "pg22_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 10
+        },
+        {
+          "position": "pg23_12",
+          "role": "art",
+          "geometry": "art",
+          "month": 11
+        },
+        {
+          "position": "pg24_12",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 11
+        },
+        {
+          "position": "back_12",
+          "role": "back",
+          "geometry": "back"
+        }
+      ]
+    },
+    "14x11.5": {
+      "dpi": 300,
+      "canvas_px": [
+        4275,
+        3525
+      ],
+      "canvas_mm": [
+        361.95,
+        298.45
+      ],
+      "trim_in": [
+        14,
+        11.5
+      ],
+      "bleed_in": 0.125,
+      "variant_ids": [
+        25616
+      ],
+      "view_box": [
+        1026.0,
+        846.0
+      ],
+      "geometries": {
+        "cover": {
+          "safe": [
+            23.76,
+            25.44,
+            1002.24,
+            820.56
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 512.4,
+              "cy": 804.24,
+              "r": 7.68
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                1026.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            }
+          ]
+        },
+        "art": {
+          "safe": [
+            23.76,
+            25.44,
+            1002.24,
+            820.56
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 511.92,
+              "cy": 36.0,
+              "r": 7.68
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                820.8,
+                1026.0,
+                846.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        },
+        "grid": {
+          "safe": [
+            23.76,
+            25.44,
+            1002.24,
+            820.56
+          ],
+          "keepout": [
+            {
+              "shape": "circle",
+              "cx": 510.96,
+              "cy": 807.12,
+              "r": 7.68
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                1026.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            }
+          ]
+        },
+        "back": {
+          "safe": [
+            23.76,
+            25.44,
+            1002.24,
+            820.56
+          ],
+          "keepout": [
+            {
+              "shape": "rect",
+              "box": [
+                950.16,
+                768.48,
+                997.44,
+                815.52
+              ]
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                1026.0,
+                25.2
+              ],
+              "why": "binding strip at the top edge (inferred)"
+            },
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                820.8,
+                1026.0,
+                846.0
+              ],
+              "why": "binding strip at the bottom edge (inferred)"
+            }
+          ]
+        }
+      },
+      "pages": [
+        {
+          "position": "cover_14",
+          "role": "cover",
+          "geometry": "cover"
+        },
+        {
+          "position": "pg1_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 0
+        },
+        {
+          "position": "pg2_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 0
+        },
+        {
+          "position": "pg3_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 1
+        },
+        {
+          "position": "pg4_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 1
+        },
+        {
+          "position": "pg5_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 2
+        },
+        {
+          "position": "pg6_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 2
+        },
+        {
+          "position": "pg7_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 3
+        },
+        {
+          "position": "pg8_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 3
+        },
+        {
+          "position": "pg9_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 4
+        },
+        {
+          "position": "pg10_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 4
+        },
+        {
+          "position": "pg11_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 5
+        },
+        {
+          "position": "pg12_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 5
+        },
+        {
+          "position": "pg13_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 6
+        },
+        {
+          "position": "pg14_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 6
+        },
+        {
+          "position": "pg15_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 7
+        },
+        {
+          "position": "pg16_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 7
+        },
+        {
+          "position": "pg17_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 8
+        },
+        {
+          "position": "pg18_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 8
+        },
+        {
+          "position": "pg19_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 9
+        },
+        {
+          "position": "pg20_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 9
+        },
+        {
+          "position": "pg21_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 10
+        },
+        {
+          "position": "pg22_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 10
+        },
+        {
+          "position": "pg23_14",
+          "role": "art",
+          "geometry": "art",
+          "month": 11
+        },
+        {
+          "position": "pg24_14",
+          "role": "grid",
+          "geometry": "grid",
+          "month": 11
+        },
+        {
+          "position": "back_14",
+          "role": "back",
+          "geometry": "back"
+        }
+      ]
+    }
+  },
+  "assumptions": [
+    "Geometry is measured from the official 300 dpi print templates from Dreamship (app.dreamship.com), read 2026-12-30; no physical proof has been printed.",
+    "Bleed 0.125 in is derived from the file size (finished size plus 0.25 in each way); the templates do not label a bleed or trim line.",
+    "The wall templates mark no spiral band. A 105 px strip (the desk coil height) is kept clear at the edge read as bound, from the hole positions: bottom of picture pages, top of grid pages and cover, both on the back. This is inferred, not stated by the template; check a physical proof.",
+    "Back pages: the templates disagree on hanging holes (11x8.5 PDF shows one at the top and its PNG none, 12x12 shows one at the bottom, 14x11.5 shows none). Each size keeps clear what its own files show."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+ "name": "United States: federal holidays and common observances",
+ "source": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+ "holidays": [
+  {"name": "New Year's Day", "rule": "fixed", "month": 1, "day": 1, "observed": true},
+  {"name": "Martin Luther King Jr. Day", "label": "MLK Day", "rule": "nth", "month": 1, "weekday": "mon", "n": 3},
+  {"name": "Valentine's Day", "rule": "fixed", "month": 2, "day": 14},
+  {"name": "Presidents' Day", "rule": "nth", "month": 2, "weekday": "mon", "n": 3},
+  {"name": "Daylight Saving Time begins", "label": "DST begins", "rule": "nth", "month": 3, "weekday": "sun", "n": 2},
+  {"name": "St. Patrick's Day", "rule": "fixed", "month": 3, "day": 17},
+  {"name": "Easter Sunday", "label": "Easter", "rule": "easter", "offset": 0},
+  {"name": "Mother's Day", "rule": "nth", "month": 5, "weekday": "sun", "n": 2},
+  {"name": "Memorial Day", "rule": "last", "month": 5, "weekday": "mon"},
+  {"name": "Juneteenth", "rule": "fixed", "month": 6, "day": 19, "observed": true},
+  {"name": "Father's Day", "rule": "nth", "month": 6, "weekday": "sun", "n": 3},
+  {"name": "Independence Day", "rule": "fixed", "month": 7, "day": 4, "observed": true},
+  {"name": "Labor Day", "rule": "nth", "month": 9, "weekday": "mon", "n": 1},
+  {"name": "Columbus Day", "rule": "nth", "month": 10, "weekday": "mon", "n": 2},
+  {"name": "Halloween", "rule": "fixed", "month": 10, "day": 31},
+  {"name": "Daylight Saving Time ends", "label": "DST ends", "rule": "nth", "month": 11, "weekday": "sun", "n": 1},
+  {"name": "Veterans Day", "rule": "fixed", "month": 11, "day": 11, "observed": true},
+  {"name": "Thanksgiving Day", "label": "Thanksgiving", "rule": "nth", "month": 11, "weekday": "thu", "n": 4},
+  {"name": "Christmas Eve", "rule": "fixed", "month": 12, "day": 24},
+  {"name": "Christmas Day", "rule": "fixed", "month": 12, "day": 25, "observed": true},
+  {"name": "New Year's Eve", "rule": "fixed", "month": 12, "day": 31}
+ ]
+}

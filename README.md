@@ -1,0 +1,94 @@
+# cld: lịch in theo yêu cầu cho nhiều nhà in
+
+File in cho lịch print-on-demand của nhiều nhà in, hiện có **Printify** và **Dreamship**. Nhà in được khai bằng dữ liệu. **Mỗi bộ lịch là một file JSON**, script kiểm, dựng, xem thử và đóng gói. Agent nghiên cứu và viết, người khác người viết duyệt, chủ dự án chọn ý tưởng và duyệt. Script không đăng lên Printify, Dreamship hay Etsy, không đặt in.
+
+Mẫu dựng được, chưa in thử:
+
+- **Printify** blueprint 1368 (lịch treo tường trống), khổ 11x8.5, 26 file 3375x2625 px ở 300 DPI.
+- **Dreamship**: lịch treo tường 11x8.5, 12x12, 14x11.5, 11x17 và lịch bàn 10x5: [docs/dreamship.md](docs/dreamship.md).
+
+Quy trình làm một bộ lịch, từ chọn ý tưởng đến gói chờ duyệt: [skills/lich-printify/SKILL.md](skills/lich-printify/SKILL.md).
+
+## Chạy
+
+Cần Python 3 và Pillow. Không cần mạng hay tài khoản. Font (Inter, Fraunces, giấy phép OFL) nằm trong `fonts/`.
+
+```sh
+python3 -B pcal.py new ten-bo-lich              # file khởi đầu trong sets/
+python3 -B pcal.py check sets/sample-2027.json  # JSON sai ở đâu, còn thiếu gì trước khi bán
+python3 -B pcal.py build sets/sample-2027.json  # 26 PNG + contact sheet
+python3 -B pcal.py review sets/sample-2027.json # phiếu trống cho người xem khác
+python3 -B pcal.py verdict sets/sample-2027.json PHIEU.json
+python3 -B pcal.py package sets/sample-2027.json          # bản để chủ dự án duyệt
+python3 -B pcal.py package sets/sample-2027.json --draft  # bản nháp, ghi rõ không bán
+python3 -B -m unittest discover -s tests
+```
+
+`--year 2028` và `--start-month 7` ghi đè giá trị trong file.
+
+## Pha trăng (tùy chọn, mặc định tắt)
+
+Thêm `"moon_phases": true` vào file bộ lịch để vẽ bốn pha chính ở góc trên phải ô ngày: đĩa đặc = trăng mới, đĩa rỗng = trăng tròn, nửa trái tối = thượng huyền, nửa phải tối = hạ huyền (nhìn từ bắc bán cầu). `"moon_timezone"` là tên múi giờ IANA, mặc định `America/New_York`.
+
+Giờ lấy từ [API của USNO](https://aa.usno.navy.mil/data/api) (UT1), đổi sang múi giờ trên rồi mới xếp ô, nên ngày có thể khác ngày UT. Dữ liệu nằm sẵn trong `data/moon/<năm>.json` (đang có 2026-2030), build không cần mạng. Thiếu năm nào thì `check` báo lỗi kèm URL để tải. Lịch bắt đầu từ tháng 1 cần cả năm liền trước và liền sau, vì ngày đầu và cuối năm có thể lệch qua ranh giới năm.
+
+Kết quả:
+
+- `build/<id>-<năm>-<tháng>/<hash>/`: `files/`, `preview/contact.png` (như khi treo), `preview/contact-guides.png` (đen: đường cắt, xanh: vùng an toàn, đỏ: lỗ treo và ô nhãn), `manifest.json`. File `latest` cạnh đó ghi hash mới nhất.
+- `out/<id>-<năm>-<tháng>[-draft]/`: `upload/` (tên file trùng tên mặt in), `OPEN.txt`.
+
+## Script kiểm gì
+
+| Kiểm | Cách |
+|---|---|
+| Ngày, thứ, ngày lễ | Từng ô đã vẽ được so với một cách tính thứ hai (Zeller, so khớp luật lễ) |
+| Đủ file, đúng pixel, RGB không trong suốt, DPI, dưới 100 MB | Đọc lại file PNG thật |
+| Phủ kín tràn lề | Lớp nền phải đặc 100%; ảnh có phần trong suốt bị từ chối |
+| Chữ trong vùng an toàn, chừa lỗ treo, gáy, ô nhãn bìa sau | So điểm ảnh của lớp chữ với mặt nạ vùng cho phép |
+| Chữ không vừa ô, ký tự font không vẽ được, chữ dưới 6 pt | Báo lỗi, không cắt bớt |
+
+Script không kiểm nội dung ảnh: phần quan trọng nằm dưới gáy hay lỗ treo, bản quyền, gu. Đó là việc của người xem.
+
+`package` (không `--draft`) còn đòi: bằng chứng người mua, chủ dự án đã chọn, không còn ảnh giữ chỗ, mỗi ảnh có `rights`, ảnh đủ 250 dpi, năm in trên bìa khớp năm của lưới, và phiếu duyệt đạt cho đúng bản dựng. Phiếu hết hiệu lực khi đổi bất cứ thứ gì trong file bộ lịch (kể cả `research`, `rights`, `written_by`) hoặc trong file in.
+
+Kiểm năm chỉ đọc số 4 chữ số (và dạng `2027-28`) trong chữ bìa trước, bìa sau và chú thích; không đọc `'27`, chữ trong ảnh hay nhãn `events`.
+
+### Giới hạn: các chốt này dựa trên tự khai
+
+Script không xác thực được người hay sự thật. Nghiên cứu, `selection.by: "owner"`, `rights`, `written_by` và phiếu duyệt đều là chữ ai cũng viết được: nguồn không được mở để kiểm, người viết có thể tự điền phiếu dưới tên khác, ảnh giữ chỗ lưu lại thành PNG thường thì không bị nhận ra. Dòng "Ready for the owner's approval" trong `OPEN.txt` chỉ có nghĩa là các trường đã đủ, **không phải bằng chứng**. chủ dự án tự mở trang nguồn, xem ảnh và biết ai đã duyệt trước khi đăng.
+
+## Thêm khổ, nhà in, mẫu
+
+Dữ liệu chia theo nhà in trong `data/printers/<nhà in>/`:
+
+- `printer.json`: `name`, `format` (`png` hoặc `jpg`), `max_bytes` (một khổ có thể ghi đè hai giá trị này).
+- `<mẫu>.json`: `name`, `product` (dòng ghi trong `OPEN.txt`), `sizes`. Thiếu trường hay sai kiểu thì `check` báo kèm tên file. Mỗi khổ có pixel, DPI, bleed, `variant_ids`, `geometries` và `pages`. Thứ tự `pages` là thứ tự file; `position` là tên file (trùng tên vùng in); số file là số trang. Mỗi trang khai `role` (`cover`, `art`, `grid`, `month` = hình và lưới cùng một mặt: hình trên lưới dưới, hoặc `"layout": "side"` là hình trái lưới phải; `split` là phần dành cho hình, `back`), `month` 0..11 và `geometry` (vùng an toàn và vùng cấm, theo toạ độ `view_box`).
+- Khổ có `unverified` (danh sách thông số còn thiếu) thì `check`/`build` từ chối. Không đoán số để bỏ nó đi.
+
+Chuẩn của từng mẫu nhà in được ghim riêng ở `data/standards/<nhà in>/<mẫu>.json`: `source` (đo ở đâu, ngày nào), và với mỗi khổ là pixel, DPI, trim, bleed, từng loại mặt (`safe`, `keepout` tính bằng pixel) cùng danh sách `pages` `[key, role, month, mặt]` theo đúng thứ tự. Config lệch chuẩn (số mặt, key, thứ tự, tháng, canvas, DPI, `view_box`, vùng an toàn, vùng cấm, lệch quá 1 px) hoặc không có chuẩn thì `check` và `build` đều từ chối. Sửa chuẩn chỉ khi đo lại từ nguồn của nhà in, không chép ngược từ config. `check` cũng dựng thử mọi mặt trong bộ nhớ để bắt lỗi bố cục.
+
+File bộ lịch chọn bằng `"printer"`, `"template"`, `"size"`. Thiếu `printer` là `printify`. `"provider"` là xưởng in bên trong Printify, chỉ dùng cho mẫu có khai `providers`.
+
+Thêm khổ, mẫu hay nhà in chỉ cần dữ liệu (config và chuẩn), trừ khi bố cục mới thì phải thêm `role` hoặc `layout` trong `printcal/render.py`. Với Printify, nguồn SVG vùng an toàn: `https://printify.com/designer-api/api/v2/blueprints/<mẫu>/<nhà in>`, ảnh ở `https://images.printify.com/<svg id>`. Danh sách ngày lễ: `data/holidays/<tên>.json`.
+
+## Vì sao không dùng GPU
+
+Đo ngày 2026-12-30 khi đóng gói nháp hai bộ có sẵn (52 file, khoảng 33 giây): nén PNG khoảng 23 giây, giải mã ảnh khoảng 4 giây, co giãn LANCZOS khoảng 4 giây. Nén PNG và giải mã chạy trên CPU trong Pillow. Co giãn có thể viết lại bằng MLX, nhưng phép tính số thực trên GPU không cho ra đúng từng byte như Pillow, sẽ đổi hash bản dựng và làm mất phiếu duyệt, mà chỉ rút được khoảng một phần mười thời gian.
+
+## Hình học 1368, 11x8.5 (đọc từ SVG ngày 2026-12-25)
+
+File 11.25x8.75 in, tràn lề 0.125 in. Toạ độ viewBox 810x630 (72 đơn vị mỗi inch).
+
+| Trang | Vùng an toàn (x0, y0, x1, y1) | Lỗ treo (tâm, bán kính chừa) |
+|---|---|---|
+| Bìa trước, lưới | 14.7, 34.5, 795.3, 615.3 (gáy ở trên) | 405, 604; 11.3 (dưới) |
+| Ảnh tháng | 14.7, 14.7, 795.3, 595.5 (gáy ở dưới) | 405, 26; 11.3 (trên) |
+| Bìa sau | như lưới, trừ thêm ô nhãn từ (728.4, 548.8) tới góc dưới phải | 405, 604; 11.3 |
+
+## Giả định còn mở
+
+- Chưa in thử cuốn nào; hình học lấy từ lớp phủ của trình thiết kế.
+- Tên mặt `january`..`december` được hiểu là thứ tự tờ: khi bắt đầu từ tháng khác, `january` chứa tháng đầu tiên của lịch. Printify không ghi điều này.
+- Fujifilm (440) có thêm vùng `all` không cho upload; coi là ảnh tổng quan.
+- API đọc hình học là API nội bộ của web, có thể đổi.
+- Khổ 14x11.5 và mẫu 1170 chưa có dữ liệu.

@@ -1,0 +1,298 @@
+{
+ "id": "1368",
+ "blueprint": 1368,
+ "product": "blueprint 1368",
+ "name": "Wall Calendars (Blank)",
+ "source": {
+  "read": "2026-12-25",
+  "areas": "https://printify.com/designer-api/api/v2/blueprints/1368/<provider>  (designAreas, views[].files[].svg)",
+  "svg": "https://images.printify.com/<svg id>",
+  "note": "Printify web-internal endpoints, public, no login; they can change."
+ },
+ "providers": {
+  "440": {
+   "name": "Fujifilm",
+   "sizes": [
+    "11x8.5"
+   ]
+  },
+  "99": {
+   "name": "Printify Choice",
+   "sizes": [
+    "11x8.5"
+   ]
+  },
+  "28": {
+   "name": "District Photo",
+   "sizes": [
+    "11x8.5"
+   ]
+  },
+  "94": {
+   "name": "Harrier",
+   "sizes": [
+    "11x8.5"
+   ]
+  }
+ },
+ "assumptions": [
+  "File slots are named january..december; with a start month other than January, slot N holds the Nth month of the calendar. Printify does not document this.",
+  "Fujifilm lists an extra area 'all' with can_upload=false; it is treated as a preview overview, not a file.",
+  "No physical proof has been printed; safe area, hole and label positions come from the designer SVG overlays."
+ ],
+ "sizes": {
+  "11x8.5": {
+   "dpi": 300,
+   "canvas_px": [
+    3375,
+    2625
+   ],
+   "canvas_mm": [
+    285.75,
+    222.25
+   ],
+   "trim_in": [
+    11,
+    8.5
+   ],
+   "bleed_in": 0.125,
+   "variant_ids": [
+    109700,
+    109702
+   ],
+   "view_box": [
+    810,
+    630
+   ],
+   "geometries": {
+    "spiral_top": {
+     "svg": [
+      "65083fe03318c5e8820c86f7",
+      "65083ff1ed8bed264d013787"
+     ],
+     "safe": [
+      14.669,
+      34.512,
+      795.331,
+      615.331
+     ],
+     "keepout": [
+      {
+       "shape": "circle",
+       "cx": 405,
+       "cy": 603.992,
+       "r": 11.339,
+       "why": "hanging hole"
+      }
+     ]
+    },
+    "spiral_bottom": {
+     "svg": [
+      "65083feced8bed264d013783"
+     ],
+     "safe": [
+      14.669,
+      14.669,
+      795.331,
+      595.488
+     ],
+     "keepout": [
+      {
+       "shape": "circle",
+       "cx": 405,
+       "cy": 26.008,
+       "r": 11.339,
+       "why": "hanging hole"
+      }
+     ]
+    },
+    "back": {
+     "svg": [
+      "668646a39073d9f710018e82"
+     ],
+     "safe": [
+      14.669,
+      34.512,
+      795.331,
+      615.331
+     ],
+     "keepout": [
+      {
+       "shape": "circle",
+       "cx": 405,
+       "cy": 603.99,
+       "r": 11.339,
+       "why": "hanging hole"
+      },
+      {
+       "shape": "rect",
+       "box": [
+        728.41,
+        548.83,
+        810,
+        630
+       ],
+       "why": "reserved Printify label"
+      }
+     ]
+    }
+   },
+   "pages": [
+    {
+     "position": "front_cover",
+     "role": "cover",
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "january",
+     "role": "art",
+     "month": 0,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "january_grid",
+     "role": "grid",
+     "month": 0,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "february",
+     "role": "art",
+     "month": 1,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "february_grid",
+     "role": "grid",
+     "month": 1,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "march",
+     "role": "art",
+     "month": 2,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "march_grid",
+     "role": "grid",
+     "month": 2,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "april",
+     "role": "art",
+     "month": 3,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "april_grid",
+     "role": "grid",
+     "month": 3,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "may",
+     "role": "art",
+     "month": 4,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "may_grid",
+     "role": "grid",
+     "month": 4,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "june",
+     "role": "art",
+     "month": 5,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "june_grid",
+     "role": "grid",
+     "month": 5,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "july",
+     "role": "art",
+     "month": 6,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "july_grid",
+     "role": "grid",
+     "month": 6,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "august",
+     "role": "art",
+     "month": 7,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "august_grid",
+     "role": "grid",
+     "month": 7,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "september",
+     "role": "art",
+     "month": 8,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "september_grid",
+     "role": "grid",
+     "month": 8,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "october",
+     "role": "art",
+     "month": 9,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "october_grid",
+     "role": "grid",
+     "month": 9,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "november",
+     "role": "art",
+     "month": 10,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "november_grid",
+     "role": "grid",
+     "month": 10,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "december",
+     "role": "art",
+     "month": 11,
+     "geometry": "spiral_bottom"
+    },
+    {
+     "position": "december_grid",
+     "role": "grid",
+     "month": 11,
+     "geometry": "spiral_top"
+    },
+    {
+     "position": "back_cover",
+     "role": "back",
+     "geometry": "back"
+    }
+   ]
+  }
+ }
+}

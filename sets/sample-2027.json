@@ -1,0 +1,98 @@
+{
+ "id": "sample-2027",
+ "title": "Sample Calendar (placeholder art)",
+ "template": "1368",
+ "size": "11x8.5",
+ "provider": "99",
+ "year": 2027,
+ "start_month": 1,
+ "week_start": "sunday",
+ "holidays": [
+  "us"
+ ],
+ "events": [
+  {
+   "date": "2027-03-20",
+   "label": "First day of spring"
+  }
+ ],
+ "written_by": "writer-agent",
+ "cover": {
+  "title": "A Year in the Hills",
+  "subtitle": "2027 Wall Calendar",
+  "art": {
+   "placeholder": "hills"
+  }
+ },
+ "months": [
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  },
+  {
+   "art": {
+    "placeholder": "hills"
+   }
+  }
+ ],
+ "back": {
+  "note": "Sample set for checking layout. Not a product."
+ },
+ "research": {
+  "buyer": "",
+  "user": "",
+  "evidence": [],
+  "selection": null
+ }
+}

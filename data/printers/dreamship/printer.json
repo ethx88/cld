@@ -1,0 +1,10 @@
+{
+ "name": "Dreamship",
+ "format": "png",
+ "max_bytes": 100000000,
+ "source": {
+  "read": "2026-12-30",
+  "formats": "png, jpg, jpeg: https://docs.dreamship.com/reference/createproduct.md",
+  "max_bytes": "100 Mb, RGB: https://help.dreamship.com/popular-error-with-csv-upload-popular-error-with-csv-upload"
+ }
+}

@@ -1,0 +1,208 @@
+{
+  "id": "desk-calendar",
+  "item_id": 1182,
+  "product": "item 1182",
+  "name": "Desk Calendar",
+  "source": {
+    "read": "2026-12-30",
+    "url": "https://app.dreamship.com (product catalog, print templates)",
+    "note": "File keys, variant ids and measured safe area, holes, barcode and coil; see docs/dreamship.md"
+  },
+  "sizes": {
+    "10x5": {
+      "dpi": 300,
+      "canvas_px": [
+        3075,
+        1575
+      ],
+      "canvas_mm": [
+        260.35,
+        133.35
+      ],
+      "trim_in": [
+        10,
+        5
+      ],
+      "bleed_in": 0.125,
+      "variant_ids": [
+        25617
+      ],
+      "view_box": [
+        738.0,
+        378.0
+      ],
+      "geometries": {
+        "cover": {
+          "safe": [
+            19.44,
+            38.16,
+            718.8,
+            357.84
+          ],
+          "keepout": [
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                738.0,
+                25.2
+              ]
+            }
+          ]
+        },
+        "month": {
+          "safe": [
+            19.44,
+            38.16,
+            718.8,
+            357.84
+          ],
+          "keepout": [
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                738.0,
+                25.2
+              ]
+            }
+          ]
+        },
+        "back": {
+          "safe": [
+            19.44,
+            38.16,
+            718.8,
+            357.84
+          ],
+          "keepout": [
+            {
+              "shape": "rect",
+              "box": [
+                0.0,
+                0.0,
+                738.0,
+                25.2
+              ]
+            }
+          ]
+        }
+      },
+      "pages": [
+        {
+          "position": "cover_10",
+          "role": "cover",
+          "geometry": "cover"
+        },
+        {
+          "position": "pg1_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 0,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg2_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 1,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg3_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 2,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg4_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 3,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg5_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 4,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg6_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 5,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg7_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 6,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg8_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 7,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg9_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 8,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg10_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 9,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg11_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 10,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "pg12_10",
+          "role": "month",
+          "geometry": "month",
+          "month": 11,
+          "layout": "side",
+          "split": 0.4
+        },
+        {
+          "position": "back_10",
+          "role": "back",
+          "geometry": "back"
+        }
+      ]
+    }
+  },
+  "assumptions": [
+    "Geometry is measured from the official 300 dpi print templates from Dreamship (app.dreamship.com), read 2026-12-30; no physical proof has been printed.",
+    "Bleed 0.125 in is derived from the file size (finished size plus 0.25 in each way); the templates do not label a bleed or trim line.",
+    "Each inside face of the desk calendar is one month; picture on the left and grid on the right is this tool's own layout, the template does not prescribe one."
+  ]
+}

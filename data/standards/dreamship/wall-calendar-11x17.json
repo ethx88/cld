@@ -1,0 +1,33 @@
+{
+ "source": "Official 300 dpi PNG/PDF print templates from Dreamship (app.dreamship.com), measured 2026-12-30: safe = first clear pixel inside the violet line, holes/barcode/coil = drawn marks. Page keys and order = the template's print areas. Binding strips on the wall and 11x17 faces are inferred (desk coil band, 105 px), not drawn by the printer; no physical proof.",
+ "units": "pixels of the print file",
+ "sizes": {
+  "11x17": {
+   "dpi": 300,
+   "canvas_px": [3375, 5175],
+   "trim_in": [11, 17],
+   "bleed_in": 0.125,
+   "faces": {
+    "cover": {"safe": [95, 184, 3280, 5086], "keepout": [{"shape": "rect", "box": [0, 0, 3375, 105]}, {"shape": "rect", "box": [0, 5070, 3375, 5175]}]},
+    "month": {"safe": [95, 184, 3280, 5086], "keepout": [{"shape": "rect", "box": [0, 0, 3375, 105]}, {"shape": "rect", "box": [0, 5070, 3375, 5175]}]},
+    "back": {"safe": [95, 184, 3280, 5086], "keepout": [{"shape": "rect", "box": [0, 0, 3375, 105]}, {"shape": "rect", "box": [0, 5070, 3375, 5175]}]}
+   },
+   "pages": [
+    ["cover", "cover", null, "cover"],
+    ["pg1", "month", 0, "month"],
+    ["pg2", "month", 1, "month"],
+    ["pg3", "month", 2, "month"],
+    ["pg4", "month", 3, "month"],
+    ["pg5", "month", 4, "month"],
+    ["pg6", "month", 5, "month"],
+    ["pg7", "month", 6, "month"],
+    ["pg8", "month", 7, "month"],
+    ["pg9", "month", 8, "month"],
+    ["pg10", "month", 9, "month"],
+    ["pg11", "month", 10, "month"],
+    ["pg12", "month", 11, "month"],
+    ["back", "back", null, "back"]
+   ]
+  }
+ }
+}
