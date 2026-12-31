@@ -126,12 +126,15 @@ class AgentBuildResult(unittest.TestCase):
             self.assertEqual(err.getvalue(), "")
             self.assertEqual(machine.call_count, 1)
             build.assert_called_once()
-        for command, flag in (("review", "--json"), ("package", "--json"), ("build", "--date-span")):
+        for command, flag in (("verdict", "--json"), ("package", "--json"), ("build", "--date-span")):
+            argv = [command, str(SET)]
+            if command == "verdict":
+                argv.append(str(SET.with_name("qa-unused-review-sheet.json")))
             out, err = io.StringIO(), io.StringIO()
             with mock.patch.object(pcal.setfile, "load_set") as load, \
                  contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 with self.assertRaises(SystemExit) as result:
-                    pcal.main([command, str(SET), flag])
+                    pcal.main(argv + [flag])
                 self.assertEqual(result.exception.code, 2)
                 load.assert_not_called()
             self.assertEqual(out.getvalue(), "")

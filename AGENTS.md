@@ -16,6 +16,8 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
 
 - Khi đã được phép **dựng file**, dùng `python3 -B pcal.py build sets/<id>.json --json` để nhận đúng artifact vừa dựng (schema 1): folder, files_dir, manifest, contact, contact_guides, digest đầy đủ và file_count. Đây vẫn là build có ghi file, không phải check/dry-run. Đường dẫn tương đối gốc repo; không đoán `latest`, không coi OK là duyệt/bán, vẫn xem warnings/readiness_gaps và yêu cầu người duyệt khác. Lỗi có artifact null, không đảm bảo hoàn tác file đã ghi.
 
+- Chỉ khi được yêu cầu tạo phiếu mới, dùng `python3 -B pcal.py review sets/<id>.json --json` để nhận đường dẫn tương đối gốc repo của artifact và `review_sheet.path`/full digest/state blank. Lệnh dựng lại rồi ghi phiếu trống như review cũ, **có thể reset cả phiếu đã điền cùng digest**; đừng gọi lại chỉ để tìm đường dẫn hay xem kết quả. Không tự điền/duyệt/verdict/gói, người xem khác phải thực sự xem file. Exit 0 không chứng nhận đã duyệt/bán; lỗi có artifact/review_sheet null, không hứa hoàn tác.
+
 ## Ranh giới
 
 - `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.
