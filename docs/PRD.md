@@ -16,6 +16,7 @@ Dựng bộ lịch print-on-demand từ cấu hình JSON, có thể kiểm lại
 - Ngày, thứ, ngày lễ và pha trăng (nếu bật) đúng dữ liệu; chữ không lấn vùng cấm, nền phủ tràn lề.
 - Gói nháp hiển thị rõ trạng thái; thay đổi nội dung làm đổi hash và vô hiệu phiếu duyệt cũ. Cải tiến không liên quan đến hình ảnh phải giữ nguyên mặt in và hash hợp lệ.
 - Thông báo lỗi chỉ đúng chốt đang thất bại. Kiểm thử bằng dữ liệu tổng hợp, chạy qua CLI và đọc lại file; không suy diễn từ kết quả dựng sang chất lượng in thực tế.
+- Agent có đường kiểm chỉ đọc với kết quả JSON có version, phân biệt lỗi kiểm, cảnh báo, điều kiện chưa đủ và trạng thái chưa kiểm duyệt/gói. Không biến kết quả kỹ thuật thành duyệt người, quyền ảnh hay phép đăng bán.
 
 ## Chưa xác minh / ngoài phạm vi
 

@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+import traceback
 from pathlib import Path
 
 from printcal import ROOT, Problem, build, package, review, setfile
@@ -18,6 +19,41 @@ def starter(set_id):
             "research": {"buyer": "", "user": "", "evidence": [], "selection": None}}
 
 
+def check_json(args):
+    """Run the existing read-only check with a versioned, complete JSON report."""
+    report = {
+        "schema_version": 1, "command": "check", "status": "error", "ok": False,
+        "project": None, "spec": None, "warnings": None, "readiness_gaps": None,
+        "errors": [], "review_checked": False, "package_status": "not_checked",
+        "next_action": "fix_errors",
+    }
+    try:
+        data, template, spec, base = setfile.load_set(args.file, args.year, args.start_month)
+        build.check(data)
+        warnings = build.check_layout(data, spec, base)
+        gaps = build.readiness(data)
+        # Do not publish partial success if a later check fails.
+        report.update(
+            status="ok", ok=True,
+            project={"id": data["id"], "year": data["year"], "start_month": data["start_month"],
+                     "printer": template["printer"]["id"], "template": str(data["template"]),
+                     "size": data["size"]},
+            spec={"format": spec["format"], "file_count": len(spec["pages"]),
+                  "canvas_px": spec["canvas_px"], "dpi": spec["dpi"]},
+            warnings=warnings, readiness_gaps=gaps,
+            next_action="resolve_readiness" if warnings or gaps else "build_and_review",
+        )
+    except Problem as problem:
+        report["errors"] = problem.items
+    except Exception:
+        # Keep debugging details off machine-readable stdout.
+        report.update(status="internal_error", errors=["Unexpected check failure; see stderr."],
+                      next_action="inspect_error")
+        traceback.print_exc(file=sys.stderr)
+    print(json.dumps(report, ensure_ascii=True))
+    return 0 if report["ok"] else 1
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pcal.py", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -27,11 +63,15 @@ def main(argv=None):
         p.add_argument("file", type=Path)
         p.add_argument("--year", type=int)
         p.add_argument("--start-month", type=int)
+        if command == "check":
+            p.add_argument("--json", action="store_true", help="emit one versioned JSON check report")
         if command == "verdict":
             p.add_argument("sheet", type=Path)
         if command == "package":
             p.add_argument("--draft", action="store_true", help="skip sale gates and mark the package not for sale")
     args = parser.parse_args(argv)
+    if args.command == "check" and args.json:
+        return check_json(args)
     try:
         if args.command == "new":
             path = ROOT / "sets" / f"{args.id}.json"
