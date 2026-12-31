@@ -39,6 +39,8 @@ Kết quả:
 - `build/<id>-<năm>-<tháng>/<hash>/`: `files/`, `preview/contact.png` (như khi treo), `preview/contact-guides.png` (đen: đường cắt, xanh: vùng an toàn, đỏ: lỗ treo và ô nhãn), `manifest.json`. File `latest` cạnh đó ghi hash mới nhất.
 - `out/<id>-<năm>-<tháng>[-draft]/`: `upload/` (tên file trùng tên mặt in), `OPEN.txt`.
 
+`package` chuẩn bị toàn bộ gói mới trong thư mục tạm cùng nơi, kiểm lại file upload và ghi xong `OPEN.txt` rồi mới thay thư mục đích. Lỗi khi chuẩn bị (sao chép, kiểm file, ghi hướng dẫn) không xóa gói trước đó. Đây không phải bảo đảm giao dịch khi mất điện, lỗi lúc thay thư mục cuối cùng hoặc nhiều người ghi đồng thời.
+
 ## Script kiểm gì
 
 | Kiểm | Cách |
