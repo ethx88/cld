@@ -26,6 +26,22 @@ python3 -B -m unittest discover -s tests
 
 `--year 2028` và `--start-month 7` ghi đè giá trị trong file.
 
+### Kiểm cho agent (JSON, chỉ đọc)
+
+```sh
+python3 -B pcal.py check sets/sample-2027.json --json
+```
+
+Chỉ `check` hỗ trợ `--json`. Lệnh không dựng file, không sửa JSON/phiếu duyệt/gói đã có; `--year`/`--start-month` vẫn là giá trị cho lượt kiểm. Đọc **cả exit code và một object trên stdout** (schema_version là số nguyên `1`):
+
+- `status: "ok"`, `ok: true`, exit 0: kiểm cấu hình và bố cục đạt, **không đồng nghĩa đủ điều kiện bán**. `warnings` và `readiness_gaps` là hai danh sách thông báo gốc, có thể không rỗng; `errors` rỗng.
+- `status: "error"`, `ok: false`, exit 1: lỗi kiểm đã biết; `errors` chứa thông báo gốc. `status: "internal_error"`, exit 1: lỗi ngoài dự kiến, stdout chỉ có thông báo chung, xem stderr để chẩn đoán. Khi lỗi, `project`, `spec`, `warnings` và `readiness_gaps` là null (chưa có kết quả hoàn chỉnh, không coi là không có vấn đề).
+- `command` luôn là `"check"`. Khi thành công, `project` gồm id, year, start_month, printer, template, size; `spec` gồm format, file_count, canvas_px, dpi.
+- `review_checked: false` và `package_status: "not_checked"` luôn cố định: lệnh không kiểm phiếu duyệt hay chốt đóng gói. `next_action` chỉ là gợi ý: `fix_errors` (sửa lỗi), `inspect_error` (xem chẩn đoán), `resolve_readiness` (xử lý các cảnh báo/điểm còn thiếu), hoặc `build_and_review` (dựng và duyệt độc lập sau khi được phép). Không tự chạy hành động tiếp theo.
+- Lỗi cú pháp gọi lệnh (ví dụ tham số sai kiểu) vẫn dùng argparse, exit 2, usage ở stderr và không có JSON. Lệnh mặc định không đổi, không cần đổi cách đọc của người dùng.
+
+Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).
+
 Sau `review`, điền trực tiếp phiếu `review-blank.json` tại đường dẫn được in rồi dùng chính đường dẫn đó cho `verdict`. Khi dựng lại đúng hash đầy đủ, script giữ nguyên file phiếu đã điền; bản dựng hash khác không nhận phiếu cũ. Gọi lại `review` là yêu cầu tạo phiếu trống mới, vì vậy giữ một bản sao nếu muốn làm lại phiếu mà không mất bản đã điền.
 
 `verdict` từ chối phiếu JSON sai cấu trúc (phiếu, `answers` hoặc câu trả lời đã biết không phải object) và ngày có dạng YYYY-MM-DD nhưng không tồn tại trong lịch, trước khi ghi đè `<set>.review.json`. Phiếu đúng cấu trúc nhưng không đạt (ví dụ kết luận không đạt, thiếu trả lời, ngày trống/sai dạng/tương lai, hash cũ, người viết tự duyệt) vẫn được lưu như trước. Định dạng đúng không xác thực người hay nội dung duyệt.
