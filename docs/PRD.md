@@ -24,6 +24,7 @@ Dựng bộ lịch print-on-demand từ cấu hình JSON, có thể kiểm lại
 - Sau một build được phép, agent có kết quả JSON opt-in về đúng bản dựng trả về, full digest/đường dẫn file in và preview/warnings/điều kiện chưa đủ; không đoán latest, không dựng hoặc duyệt lần hai, không hứa rollback hay biến kết quả thành phê duyệt.
 - Sau yêu cầu tạo phiếu duyệt mới rõ ràng, agent nhận JSON opt-in về đúng artifact và phiếu trống vừa ghi/full digest; giữ semantics reset cùng digest, không tự điền/đánh giá/verdict/gói, không hứa hoàn tác hay cấp phép duyệt.
 - Agent có thể kiểm chỉ đọc cấu trúc phiếu đã có, so đủ digest với giá trị caller và nhận danh sách trường chưa điền (không xuất nội dung nhận xét), tách khỏi status lịch sử, nhận xét/duyệt thật và hành động verdict ghi file. Phiếu trống hoặc nhận xét âm có thể hợp lệ cấu trúc; không tự điền, dựng, xác thực digest mới hay cấp phép bán.
+- Sau yêu cầu ghi verdict rõ ràng, agent nhận JSON opt-in của đúng lần ghi/chốt hiện có, phân biệt accepted/rejected đã lưu với lỗi chưa hoàn thành; checked_build_digest thuộc bản dựng được kiểm, không tự khẳng định hash phiếu khớp hay quyền/owner/duyệt/gói. Không xuất nội dung note/reviewer từ phiếu, không tự điền/ghi lại hoặc hứa hoàn tác, giữ người xem khác và các chốt bán riêng.
 - Agent có đường kiểm chỉ đọc với kết quả JSON có version, phân biệt lỗi kiểm, cảnh báo, điều kiện chưa đủ và trạng thái chưa kiểm duyệt/gói. Không biến kết quả kỹ thuật thành duyệt người, quyền ảnh hay phép đăng bán.
 
 ## Chưa xác minh / ngoài phạm vi
