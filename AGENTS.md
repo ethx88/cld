@@ -7,6 +7,7 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
 - Đọc [README.md](README.md), [PRD](docs/PRD.md) và [nhật ký giai đoạn](docs/PHASES.md).
 - Dùng [calendar-set](skills/calendar-set/SKILL.md) để viết JSON và [lich-printify](skills/lich-printify/SKILL.md) cho quy trình nghiên cứu, người viết, người duyệt khác và chủ dự án.
 - Khám phá mẫu/khổ trước khi viết JSON: `python3 -B pcal.py catalog --json`. Đây chỉ là dữ liệu cấu hình cục bộ; chỉ dùng dòng `status: "valid"`, xem lỗi từng dòng bị chặn dù còn dòng hợp lệ. Không phải catalog trực tuyến hay duyệt bán.
+- Xem bằng chứng bản dựng đã lưu: `python3 -B pcal.py status sets/<id>.json --json`. Chỉ kiểm byte/hash các mặt khai trong manifest cũ, dữ liệu bộ lịch hiệu lực và hash phiếu đã lưu. Kể cả exit 0, `input_freshness`, `approval` và `package_status` vẫn `not_checked`: ảnh cùng đường dẫn có thể đã đổi; không dùng kết quả này thay dựng/kiểm/duyệt mới.
 - Chạy từ thư mục gốc: `python3 -B pcal.py check sets/<id>.json --json`. Đây là kiểm chỉ đọc; đọc exit code và một JSON object schema_version 1. `ok: true` chỉ nói kiểm kỹ thuật đạt. Xem `warnings`, `readiness_gaps`, `errors`; `review_checked` luôn false, `package_status` luôn not_checked. `next_action` là gợi ý, không phải phép tự chạy.
 
 - Khi kiểm báo `status: "error"`, sửa trường được chỉ ra trong `errors` (ví dụ `months[0]: must be an object`) rồi kiểm lại. `internal_error` là lỗi ngoài dự kiến: xem chẩn đoán stderr, không tự suy diễn thành lỗi dữ liệu hay bỏ qua chốt.
