@@ -85,6 +85,14 @@
 - Học khái niệm lấy metadata từ build trả về thành công từ [docker/buildx v0.20.1, build.go](https://github.com/docker/buildx/blob/245093b99ab74aa2c729a496759afca0704d6470/commands/build.go#L365-L396) ([Apache-2.0](https://github.com/docker/buildx/blob/245093b99ab74aa2c729a496759afca0704d6470/LICENSE)); CLD chỉ xuất stdout, không thêm file metadata/dependency, không chép mã/chạy upstream hoặc gọi dịch vụ.
 - Hướng agent tiếp theo: tiếp tục cải thiện điểm bàn giao có bằng chứng cụ thể; không gộp kiểm đọc, dựng, duyệt và đóng gói thành một hành động tự động.
 
+## 2027-01-01 — Giai đoạn 12: bàn giao phiếu duyệt mới cho agent
+
+- Nền: `3d144eae788702fc3c6547b801d11ee998e52f0c`. Sau phục hồi đúng nguồn chính thức, tạo lại seed tổng hợp mới (bản nháp/sheet đã điền và verdict âm tổng hợp, không có duyệt thật; scratch cũ không còn nên không so raw cũ). Review mặc định chỉ in thư mục/đường dẫn phiếu, năm lượt review JSON cũ exit 2. Build JSON cùng digest giữ sheet; review mới cùng digest reset sheet, override khác digest giữ phiếu cũ.
+- Thêm opt-in `review SET --json` schema 1, một load/build và writer phiếu trống chung với lệnh review cũ. Trả project, artifact, review_sheet path/full digest/state blank, warning/readiness nguyên trạng sau khi thực sự ghi; không đọc latest/phiếu để đánh giá, không tự fill/verdict/package. Lỗi đã biết giữ errors; lỗi nội bộ chung stdout và stderr chẩn đoán, trường chưa hoàn chỉnh null. Đây là hành động ghi/reset được yêu cầu, không phải kiểm chỉ đọc, không hứa rollback, duyệt, xác thực hoặc cho phép bán.
+- Nghiệm thu 22 lệnh CLI tổng hợp: seed mới gồm draft, review, verdict âm, build JSON bảo toàn; hai trường hợp review thành công (override mới và reset cùng digest), hai lỗi biết trước, lỗi riêng tại ghi phiếu sau build 2028 đã commit 17 file. So seed 14 và 42 mặt RGB PNG mỗi nhánh human/JSON, CRC/IDAT/pHYs hai trục, pixel giải mã, manifest/full digest/preview; blank bytes/mode, stored verdict âm và draft/owner/placeholder/gói chặn giữ nguyên, trừ sheet reset rõ ràng. Giữ raw lỗi, artifact null không nghĩa build đã hoàn tác. Kiểm status/catalog/starter/date-span/build JSON và parser. Không real approval hoặc in/gọi nhà in.
+- Học hành vi ghi đè rõ ràng của [CPython v3.12.12, Path.write_text](https://github.com/python/cpython/blob/4a5632fbf9bf59477c540e3f53fa7cdbeea3e3f5/Lib/pathlib.py#L1039-L1048) ([PSF License v2](https://github.com/python/cpython/blob/4a5632fbf9bf59477c540e3f53fa7cdbeea3e3f5/LICENSE)): cùng writer đã có, không thay bằng hành vi giữ/reset khác, không chép mã upstream hoặc thêm dependency.
+- Hướng agent tiếp theo: chỉ thêm điểm bàn giao có bằng chứng, giữ người duyệt/owner và việc ghi/người dùng yêu cầu tách biệt.
+
 ## Tiếp theo (chưa thực hiện)
 
 1. Kiểm riêng lỗi tại bước công bố cuối của build/out (xóa/rename), sau khi đã chuẩn bị gói đầy đủ; chưa bảo đảm giao dịch khi mất điện hoặc nhiều người ghi đồng thời.

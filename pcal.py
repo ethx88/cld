@@ -112,6 +112,51 @@ def build_json(args):
     return 0 if report["ok"] else 1
 
 
+def write_blank_review(folder, manifest):
+    """The existing explicit review action creates (or resets) a blank sheet."""
+    sheet = folder / "review-blank.json"
+    sheet.write_text(json.dumps(review.blank(manifest), indent=1))
+    return sheet
+
+
+def review_json(args):
+    """Return the exact new blank-sheet handoff, not a review judgment."""
+    report = {
+        "schema_version": 1, "command": "review", "status": "error", "ok": False,
+        "project": None, "artifact": None, "review_sheet": None,
+        "warnings": None, "readiness_gaps": None, "errors": [],
+        "review_checked": False, "package_status": "not_checked",
+    }
+    try:
+        data, template, spec, base = setfile.load_set(args.file, args.year, args.start_month)
+        folder, manifest = build.build(data, template, spec, base)
+        sheet = write_blank_review(folder, manifest)
+        # Success describes this completed write and returned artifact only.
+        relative = folder.relative_to(ROOT).as_posix()
+        report.update(
+            status="ok", ok=True,
+            project={"id": manifest["id"], "year": manifest["year"],
+                     "start_month": manifest["start_month"], "printer": manifest["printer"],
+                     "template": str(manifest["template"]), "size": manifest["size"]},
+            artifact={"folder": relative, "manifest": relative + "/manifest.json",
+                      "files_dir": relative + "/files",
+                      "contact": relative + "/preview/contact.png",
+                      "contact_guides": relative + "/preview/contact-guides.png",
+                      "digest": manifest["hash"], "file_count": len(manifest["files"])},
+            review_sheet={"path": sheet.relative_to(ROOT).as_posix(),
+                          "digest": manifest["hash"], "state": "blank"},
+            warnings=manifest["warnings"], readiness_gaps=manifest["not_ready"],
+        )
+    except Problem as problem:
+        report["errors"] = problem.items
+    except Exception:
+        # A reporting or sheet-write failure does not roll back a completed build.
+        report.update(status="internal_error", errors=["Unexpected review failure; see stderr."])
+        traceback.print_exc(file=sys.stderr)
+    print(json.dumps(report, ensure_ascii=True))
+    return 0 if report["ok"] else 1
+
+
 def catalog_json():
     """Report only local template configuration, not live provider or project readiness."""
     report = {"schema_version": 1, "command": "catalog", "scope": "local_config",
@@ -173,6 +218,8 @@ def main(argv=None):
                            help="include informational date coverage (with --json, schema 2)")
         if command == "build":
             p.add_argument("--json", action="store_true", help="emit one versioned JSON build result")
+        if command == "review":
+            p.add_argument("--json", action="store_true", help="emit one versioned blank review result")
         if command == "verdict":
             p.add_argument("sheet", type=Path)
         if command == "package":
@@ -189,6 +236,8 @@ def main(argv=None):
             return check_json(args)
     if args.command == "build" and args.json:
         return build_json(args)
+    if args.command == "review" and args.json:
+        return review_json(args)
     try:
         if args.command == "new":
             selectors = (args.printer, args.template, args.size)
@@ -226,8 +275,7 @@ def main(argv=None):
                 for warning in manifest["warnings"]:
                     print(f"  warning: {warning}")
             elif args.command == "review":
-                sheet = folder / "review-blank.json"
-                sheet.write_text(json.dumps(review.blank(manifest), indent=1))
+                sheet = write_blank_review(folder, manifest)
                 print(f"Look at {folder / 'preview'} and {folder / 'files'}; fill in {sheet}")
             else:
                 target, bad = review.record(args.file, args.sheet, data, manifest)

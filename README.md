@@ -115,6 +115,18 @@ Chỉ dùng khi đã được phép dựng. Đây là đúng lệnh build hiện
 - warnings và readiness_gaps lấy nguyên từ manifest (có thể còn thiếu để bán), errors rỗng. `review_checked: false`, `package_status: "not_checked"` luôn cố định, kể cả khi bản dựng giữ phiếu cũ; không bảo đảm độ mới sau lệnh, không xác thực quyền ảnh, phê duyệt hay đủ điều kiện bán. Build không gọi review/verdict/package.
 - Exit 1, status error/ok false: lỗi kiểm hoặc dựng đã biết trong errors. internal_error: lỗi ngoài dự kiến, chỉ thông báo chung stdout và chẩn đoán stderr. project, artifact, warnings, readiness_gaps đều null khi lỗi; **không hứa hoàn tác** các file có thể đã ghi trước lỗi. Sai tham số vẫn argparse exit 2, không JSON. Lệnh build không có `--json` giữ nguyên cách in cũ.
 
+### Bàn giao phiếu duyệt mới cho agent (JSON, có ghi file)
+
+```sh
+python3 -B pcal.py review sets/dreamship-desk-2027.json --json
+```
+
+Chỉ chạy khi được phép tạo **phiếu trống mới**. Đây là đúng hành động review cũ: dựng lại bộ lịch theo giá trị hiệu lực (`--year`/`--start-month` nếu có) rồi ghi `review-blank.json` gắn full digest. Gọi lại review **reset phiếu đã điền** ở bản dựng cùng digest; không gọi chỉ để tìm đường dẫn. Nếu cần giữ phiếu, không yêu cầu reset.
+
+- Opt-in `--json` xuất đúng một object ASCII + LF, `schema_version: 1`, `command: "review"`. Exit 0, status ok/ok true: project và artifact cùng trường như build JSON; `review_sheet.path` là đường dẫn phiếu vừa ghi (tương đối gốc repo), `review_sheet.digest` là full digest bản dựng, `review_sheet.state: "blank"` là phiếu trống chờ người xem khác. Các warning/readiness_gaps nguyên theo manifest.
+- `review_checked: false`, `package_status: "not_checked"` luôn cố định. Không tự điền phiếu, đánh giá/đọc kết luận duyệt, lưu verdict hoặc đóng gói; không xác thực quyền hay đủ điều kiện bán. Người xem khác phải mở contact/guide và file in, điền nhận xét thật; quy trình `verdict` và chốt gói giữ nguyên.
+- Exit 1: lỗi đã biết trong errors hoặc internal_error với thông báo chung stdout/chẩn đoán stderr, project/artifact/review_sheet/warnings/readiness_gaps null. **Không suy diễn đã hoàn tác**: build có thể đã thành công và ghi file trước lỗi tạo phiếu hoặc xuất kết quả. Sai cú pháp exit 2 không JSON. Review mặc định giữ cách in và ghi file cũ.
+
 Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).
 
 Sau `review`, điền trực tiếp phiếu `review-blank.json` tại đường dẫn được in rồi dùng chính đường dẫn đó cho `verdict`. Khi dựng lại đúng hash đầy đủ, script giữ nguyên file phiếu đã điền; bản dựng hash khác không nhận phiếu cũ. Gọi lại `review` là yêu cầu tạo phiếu trống mới, vì vậy giữ một bản sao nếu muốn làm lại phiếu mà không mất bản đã điền.

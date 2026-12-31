@@ -22,6 +22,7 @@ Dựng bộ lịch print-on-demand từ cấu hình JSON, có thể kiểm lại
 - Agent lấy JSON khởi đầu chỉ stdout sau khi chọn đúng tuple cục bộ, provider nếu đã chọn phải hợp lệ với khổ; không tự chọn, không ghi đè hay bịa nghiên cứu/duyệt, giữ giao diện new cũ.
 - Agent có thể yêu cầu phạm vi tháng và các sự kiện một lần nằm ngoài phạm vi hiệu lực qua check JSON opt-in schema 2; chỉ thông tin, không đổi schema 1, dữ liệu, điều kiện bán hay quyền duyệt.
 - Sau một build được phép, agent có kết quả JSON opt-in về đúng bản dựng trả về, full digest/đường dẫn file in và preview/warnings/điều kiện chưa đủ; không đoán latest, không dựng hoặc duyệt lần hai, không hứa rollback hay biến kết quả thành phê duyệt.
+- Sau yêu cầu tạo phiếu duyệt mới rõ ràng, agent nhận JSON opt-in về đúng artifact và phiếu trống vừa ghi/full digest; giữ semantics reset cùng digest, không tự điền/đánh giá/verdict/gói, không hứa hoàn tác hay cấp phép duyệt.
 - Agent có đường kiểm chỉ đọc với kết quả JSON có version, phân biệt lỗi kiểm, cảnh báo, điều kiện chưa đủ và trạng thái chưa kiểm duyệt/gói. Không biến kết quả kỹ thuật thành duyệt người, quyền ảnh hay phép đăng bán.
 
 ## Chưa xác minh / ngoài phạm vi
