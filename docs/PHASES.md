@@ -45,6 +45,14 @@
 - Tham khảo khái niệm liệt kê với chế độ JSON riêng và xuất sau khi có kết quả từ [GitHub CLI v2.65.0, list.go](https://github.com/cli/cli/blob/b3be16e98e1413f5bb0943c06402516cec3fd3b4/pkg/cmd/repo/list/list.go#L107), [xuất danh sách](https://github.com/cli/cli/blob/b3be16e98e1413f5bb0943c06402516cec3fd3b4/pkg/cmd/repo/list/list.go#L157-L175) ([MIT](https://github.com/cli/cli/blob/b3be16e98e1413f5bb0943c06402516cec3fd3b4/LICENSE)). CLD chỉ đọc snapshot cục bộ bằng chốt sẵn có, không gọi GitHub/provider, không sao chép mã hoặc thêm dependency.
 - Hướng agent tiếp theo: lỗi cấu trúc đầu vào dễ sửa, trạng thái bản dựng/phiếu theo hash chỉ đọc và schema bộ lịch; không coi thông số cục bộ là giá, hàng, quyền, duyệt hoặc phép đăng bán.
 
+## 2026-12-31 — Giai đoạn 7: lỗi đầu vào dễ sửa cho agent
+
+- Nền: `7fbd61dc7ba46a083ea30aea2555bf4a1490bca8`. Qua CLI tổng hợp, tám hình dạng JSON không dùng được (gốc null/list có object, cover list, months null, tháng null, theme list, events null và sự kiện số) gây exception và `internal_error`/inspect_error dù agent có thể sửa cấu hình. Không phải lỗi dữ liệu thật của người dùng.
+- Kiểm tại biên nạp dữ liệu trước phép dereference: gốc object, cover/theme object, mảng months và object từng tháng/sự kiện, events mảng. Lỗi dùng `Problem` hiện có, nêu trường cụ thể, giữ kết quả schema 1 và exit code. Giữ thứ tự lỗi khóa bắt buộc/không biết, kiểm ID, số tháng, ngày, quyền/owner/review, catalog, render và gói. Trường events rỗng dạng `{}` hoặc `""` trước đây thực sự qua kiểm, giữ nguyên kiểu/giá trị, không chuẩn hóa dữ liệu dùng cho hash. Không mở rộng thành schema chung cho back/research/art hoặc các kiểu scalar khác.
+- Nghiệm thu 47 lệnh/kiểm đối chiếu qua CLI tổng hợp: tám trường hợp sửa được chuyển sang error/fix_errors có lỗi trường, sáu bộ hợp lệ (kể cả default/override và ba kiểu events rỗng), bảy lỗi đã biết, lỗi động cơ gây riêng sau khi nạp và kiểm bố cục thật, catalog và lỗi cú pháp. Kiểm nguyên byte/mode/đường dẫn dự án, bản dựng/gói/phiếu cũ và dữ liệu chuẩn hóa của bộ hợp lệ; không dựng file in trong lượt check. Giữ lỗi ngoài dự kiến thật ở internal_error, không che traceback chẩn đoán stderr.
+- Tham khảo chuẩn thư viện [CPython v3.12.16, JSONDecoder](https://github.com/python/cpython/blob/2c2462afc5d978d31f3d073001fc202d269917ff/Lib/json/decoder.py#L260-L278) ([PSF License](https://github.com/python/cpython/blob/2c2462afc5d978d31f3d073001fc202d269917ff/LICENSE)): object/array/null được đọc thành dict/list/None, nên kiểm kiểu ở biên bộ lịch, không thay decoder. Không chép mã, không thêm dependency.
+- Hướng agent tiếp theo: trạng thái bản dựng/phiếu theo hash chỉ đọc, tách tính toàn vẹn của bản cũ khỏi nguồn đầu vào hiện tại và duyệt của con người.
+
 ## Tiếp theo (chưa thực hiện)
 
 1. Kiểm riêng lỗi tại bước công bố cuối của build/out (xóa/rename), sau khi đã chuẩn bị gói đầy đủ; chưa bảo đảm giao dịch khi mất điện hoặc nhiều người ghi đồng thời.

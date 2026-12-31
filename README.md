@@ -55,6 +55,8 @@ Ngoài `catalog --json`, `check` hỗ trợ `--json`. Lệnh kiểm không dựn
 - `review_checked: false` và `package_status: "not_checked"` luôn cố định: lệnh không kiểm phiếu duyệt hay chốt đóng gói. `next_action` chỉ là gợi ý: `fix_errors` (sửa lỗi), `inspect_error` (xem chẩn đoán), `resolve_readiness` (xử lý các cảnh báo/điểm còn thiếu), hoặc `build_and_review` (dựng và duyệt độc lập sau khi được phép). Không tự chạy hành động tiếp theo.
 - Lỗi cú pháp gọi lệnh (ví dụ tham số sai kiểu) vẫn dùng argparse, exit 2, usage ở stderr và không có JSON. Lệnh mặc định không đổi, không cần đổi cách đọc của người dùng.
 
+Kiểm đầu vào JSON: bộ lịch phải là object; `cover`, `theme` (nếu khai) và từng phần tử trong `months`/`events` phải là object, `months` là mảng. Lỗi hình dạng ở các trường này báo `errors` theo đường dẫn trường (ví dụ `months[0]: must be an object`, `events: must be an array`) thay vì traceback nội bộ. Dùng mảng cho `events` (không có sự kiện thì `[]`); giá trị rỗng `{}` và `""` trước đây vẫn được chấp nhận và giữ nguyên để không đổi dữ liệu gắn hash. Đây không phải schema toàn diện cho mọi trường; lỗi ngoài dự kiến thực sự vẫn là `internal_error`.
+
 Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).
 
 Sau `review`, điền trực tiếp phiếu `review-blank.json` tại đường dẫn được in rồi dùng chính đường dẫn đó cho `verdict`. Khi dựng lại đúng hash đầy đủ, script giữ nguyên file phiếu đã điền; bản dựng hash khác không nhận phiếu cũ. Gọi lại `review` là yêu cầu tạo phiếu trống mới, vì vậy giữ một bản sao nếu muốn làm lại phiếu mà không mất bản đã điền.
