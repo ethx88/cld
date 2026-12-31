@@ -61,6 +61,14 @@
 - Học khái niệm phân biệt kiểm toàn vẹn đối tượng lưu và trạng thái cây làm việc từ [Git v2.51.0, git-fsck](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/Documentation/git-fsck.adoc#L15-L19) và [git-status](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/Documentation/git-status.adoc#L13-L21) ([GPLv2](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/COPYING)). CLD không có hash nguồn đầy đủ, nên cố ý không kết luận freshness; không sao chép mã, chạy Git hoặc thêm dependency.
 - Hướng agent tiếp theo: schema/điểm vào dữ liệu mẫu có cấu trúc, hoặc kiểm phạm vi lỗi đầu vào khác có bằng chứng; không đổi các chốt duyệt thật.
 
+## 2026-12-31 — Giai đoạn 9: mẫu JSON theo tuple cho agent
+
+- Nền: `900f61e7487f63382db887f0e780306058652076`. Tái hiện tổng hợp qua CLI: new cũ ghi mẫu Printify1368/11x8.5/provider99; đổi riêng printer/template/size sang Dreamship desk10x5 và giữ provider cũ khiến check báo không có khổ của provider99. Bỏ field đó thì check đạt kỹ thuật, vẫn còn placeholder/thiếu chọn ý tưởng. Đây là bất tiện khi sửa mẫu, không phải sự cố người dùng thật.
+- Thêm opt-in `new ID --stdout --printer P --template T --size S [--provider ID]`: kiểm đúng ID, resolver/chuẩn và provider theo khổ; chỉ đọc đường dẫn cấu hình đã chọn (preflight như catalog), không tự scan/chọn/fallback. Không cung cấp provider thì bỏ field kể cả Printify, explicit rỗng/sai bị lỗi; tuple thiếu hoặc tùy chọn mà không stdout bị argparse từ chối. Xuất object bộ lịch raw, một dòng ASCII LF, không ghi file. Giữ byte/path/default/collision new cũ; dùng chung predicate provider với kiểm bộ lịch, không đổi chốt quyền/owner/review/gói.
+- Nghiệm thu 39 lệnh CLI tổng hợp: 23 yêu cầu stdout gồm Dreamship/Printify provider rõ hoặc bỏ, lặp lại và ID tồn tại, tuple/provider sai/blocked/thiếu chuẩn/đường dẫn không an toàn; bốn payload ghi riêng để check thật và so các gap placeholder/owner; legacy1313 byte, trap/xóa provider, status/catalog/parser và prior60 giữ nguyên. Không dựng hay gọi nhà cung cấp trong lượt này.
+- Học khái niệm validate/generate/print tách khỏi tạo tài nguyên từ [kubectl v0.32.0, create_configmap.go](https://github.com/kubernetes/kubectl/blob/1166f0c621986ed7aed15cc4f6cb813095ff2ed2/pkg/cmd/create/create_configmap.go#L194-L228) ([Apache-2.0](https://github.com/kubernetes/kubectl/blob/1166f0c621986ed7aed15cc4f6cb813095ff2ed2/LICENSE)): nhánh client dry-run tại Run không gọi create API, rồi in object. CLD toàn bộ local, không sao chép mã/chạy upstream hoặc thêm dependency.
+- Hướng agent tiếp theo: chỉ thêm schema/điểm sửa lỗi khác khi có bằng chứng cụ thể, không đổi các chốt duyệt thật.
+
 ## Tiếp theo (chưa thực hiện)
 
 1. Kiểm riêng lỗi tại bước công bố cuối của build/out (xóa/rename), sau khi đã chuẩn bị gói đầy đủ; chưa bảo đảm giao dịch khi mất điện hoặc nhiều người ghi đồng thời.

@@ -19,6 +19,24 @@ def starter(set_id):
             "research": {"buyer": "", "user": "", "evidence": [], "selection": None}}
 
 
+def explicit_starter(set_id, printer, template_id, size, provider=None):
+    """Return a validated local starter; never choose a provider or write a file."""
+    if setfile.ID.fullmatch(set_id) is None:
+        raise Problem("new: id must use lowercase letters, digits and '-'")
+    template, _ = setfile.starter_template(printer, template_id, size)
+    if provider is not None:
+        if not provider.strip():
+            raise Problem(f"provider: '{provider}' does not offer {size}; see data/printers/{printer}/{template_id}.json")
+        setfile.check_provider(template, printer, template_id, size, provider)
+    data = starter(set_id)
+    data.update(printer=printer, template=template_id, size=size)
+    if provider is None:
+        del data["provider"]
+    else:
+        data["provider"] = provider
+    return data
+
+
 def check_json(args):
     """Run the existing read-only check with a versioned, complete JSON report."""
     report = {
@@ -96,7 +114,13 @@ def main(argv=None):
     p.add_argument("--year", type=int)
     p.add_argument("--start-month", type=int)
     p.add_argument("--json", action="store_true", required=True, help="emit one versioned JSON status report")
-    sub.add_parser("new").add_argument("id")
+    new_parser = sub.add_parser("new")
+    new_parser.add_argument("id")
+    new_parser.add_argument("--stdout", action="store_true", help="emit a validated starter JSON without writing a file")
+    new_parser.add_argument("--printer", help="explicit local printer id (with --stdout)")
+    new_parser.add_argument("--template", help="explicit local template id (with --stdout)")
+    new_parser.add_argument("--size", help="explicit local size (with --stdout)")
+    new_parser.add_argument("--provider", help="explicit local provider id, if chosen (with --stdout)")
     for command in ("check", "build", "review", "verdict", "package"):
         p = sub.add_parser(command)
         p.add_argument("file", type=Path)
@@ -117,6 +141,15 @@ def main(argv=None):
         return check_json(args)
     try:
         if args.command == "new":
+            selectors = (args.printer, args.template, args.size)
+            if args.stdout:
+                if any(value is None for value in selectors):
+                    new_parser.error("--stdout requires --printer, --template and --size")
+                data = explicit_starter(args.id, *selectors, args.provider)
+                print(json.dumps(data, ensure_ascii=True))
+                return 0
+            if any(value is not None for value in (*selectors, args.provider)):
+                new_parser.error("--printer, --template, --size and --provider require --stdout")
             path = ROOT / "sets" / f"{args.id}.json"
             if not setfile.ID.match(args.id) or path.exists():
                 raise Problem("new: need an unused id of lowercase letters, digits and '-'")
