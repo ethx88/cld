@@ -141,6 +141,19 @@ Dùng đường dẫn phiếu cụ thể trong repo và **full digest 64 ký t�
 - Hash khác: exit 1, `digest_match: "mismatch"`, hai full digest và danh sách trường vẫn có, errors chỉ rõ khác hash. Lỗi cấu trúc (object phiếu/answers/câu đã biết hoặc ngày có dạng YYYY-MM-DD không tồn tại), digest sai dạng, file thiếu/sai JSON/đường dẫn không an toàn: exit 1, errors cụ thể, sheet/digest/unfilled_fields null, digest_match not_checked. Lỗi ngoài dự kiến: internal_error, thông báo chung stdout và chẩn đoán stderr, không có dữ liệu dở dang. Sai cú pháp exit 2 không JSON.
 - `review_checked: false`, `approval: "not_checked"`, `package_status: "not_checked"` luôn cố định. Đây không phải verdict/dry-run verdict, không thay việc người khác thực sự xem file/nguồn, không tự điền hay sửa phiếu, không cho phép duyệt hoặc đóng gói. `status` vẫn kiểm bằng chứng artifact lịch sử riêng; `verdict` rõ ràng vẫn dựng/ghi và áp dụng chốt cũ.
 
+### Kết quả verdict cho agent (JSON, có ghi file)
+
+```sh
+python3 -B pcal.py verdict sets/dreamship-desk-2027.json PHIEU.json --json
+```
+
+Chỉ chạy khi đã được yêu cầu **ghi verdict thực sự** từ phiếu của người xem khác. Đây là đúng hành động cũ: load bộ lịch có hiệu lực (`--year` / `--start-month` nếu có), dựng lại một lần, lưu phiếu đúng cấu trúc vào file verdict rồi áp dụng các chốt review cũ. Kể cả kết luận âm/hash cũ/người viết tự duyệt, phiếu đúng cấu trúc vẫn có thể được lưu như trước. Không tự điền hoặc sửa phiếu; chỉ kiểm cấu trúc trước thì dùng review-check, không gọi verdict.
+
+- Opt-in `--json` xuất một object ASCII + LF, `schema_version: 1`, `command: "verdict"`. Exit 0 / status ok / ok true và `verdict.state: "accepted"` chỉ nghĩa các chốt kiểm phiếu của verdict hiện có đạt; không xác thực người, nhận xét, quyền ảnh hoặc cho phép bán. Exit 1 / status rejected / ok false với `verdict.state: "rejected"` nghĩa đã có kết quả chốt âm và phiếu vẫn được ghi. Cả hai có `review_checked: true`.
+- Kết quả hoàn chỉnh có project/artifact từ đúng build vừa trả về (đường dẫn artifact tương đối gốc repo, full digest, file_count), warnings/readiness_gaps nguyên trong manifest; `verdict.record_path` là path file verdict đúng như thao tác cũ trả về (tương đối hoặc tuyệt đối theo file được chỉ định), `checked_build_digest` là full digest của **bản dựng được kiểm**, không khẳng định hash trong phiếu bị từ chối khớp. Không đọc lại latest hay gọi verdict lần hai.
+- `findings` là các chốt âm cố định: ví dụ `review.grid: not passed` không kèm ghi chú, cùng các lỗi hash/người xem/ngày/note còn thiếu đã có; finding chưa nhận diện dùng thông báo chung. Không xuất giá trị reviewer hay nội dung note từ phiếu. `errors: []` khi thao tác đã trả kết quả, kể cả rejected. `approval` và `package_status` luôn not_checked, không chạy package hay tự thay readiness/điều kiện owner/rights.
+- Exit 1 / status error: lỗi kỹ thuật đã biết trước đọc phiếu được giữ; lỗi cấu trúc phiếu đã biết (object/date) giữ thông báo cố định, lỗi đọc/JSON hoặc lỗi ghi nhận chưa nhận diện dùng thông báo chung không chứa đường dẫn lỗi/nội dung phiếu. Lỗi ngoài dự kiến `internal_error` có thông báo chung stdout và tên bước lỗi cố định stderr, không có exception/traceback hoặc dữ liệu phiếu. Khi chưa có report hoàn chỉnh, project/artifact/verdict/warnings/readiness_gaps/findings là null, review_checked false; **không suy diễn đã hoàn tác**: build hoặc file verdict có thể đã được ghi trước lỗi. Sai cú pháp exit 2 không JSON. Verdict mặc định giữ nguyên cách in/chốt/ghi file, kể cả ghi chú trong stderr lỗi cũ.
+
 Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).
 
 Sau `review`, điền trực tiếp phiếu `review-blank.json` tại đường dẫn được in rồi dùng chính đường dẫn đó cho `verdict`. Khi dựng lại đúng hash đầy đủ, script giữ nguyên file phiếu đã điền; bản dựng hash khác không nhận phiếu cũ. Gọi lại `review` là yêu cầu tạo phiếu trống mới, vì vậy giữ một bản sao nếu muốn làm lại phiếu mà không mất bản đã điền.

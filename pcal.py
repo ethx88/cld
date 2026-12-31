@@ -157,6 +157,99 @@ def review_json(args):
     return 0 if report["ok"] else 1
 
 
+def _safe_verdict_findings(findings):
+    """Return only known review rule messages; never return note or reviewer values."""
+    fixed = {
+        "review: it was written for a different build; review the current one",
+        "review: reviewer must be named and differ from written_by",
+        "review: date must be YYYY-MM-DD, not in the future",
+        "review: the same note on every question is not a review",
+        *(f"review.{key}: write what you saw" for key in review.QUESTIONS),
+    }
+    result = []
+    for finding in findings:
+        if finding in fixed:
+            result.append(finding)
+            continue
+        # The legacy message embeds the submitted note. Only keep its known
+        # question ID and the fixed failure phrase, not any submitted text.
+        for key in review.QUESTIONS:
+            safe = f"review.{key}: not passed"
+            if finding.startswith(safe + " (") and finding.endswith(")"):
+                result.append(safe)
+                break
+        else:
+            result.append("review: unclassified finding")
+    return result
+
+
+def _safe_verdict_input_errors(items):
+    """Structural diagnostics are fixed; sheet read errors may contain private paths."""
+    fixed = {
+        "review: sheet must be an object",
+        "review.answers: must be an object",
+        "review: date must be a real calendar date",
+        *(f"review.{key}: answer must be an object" for key in review.QUESTIONS),
+    }
+    return [item if item in fixed else "review: cannot read submitted sheet" for item in items]
+
+
+def verdict_json(args):
+    """Report one explicit existing verdict, not a new review or approval."""
+    report = {
+        "schema_version": 1, "command": "verdict", "status": "error", "ok": False,
+        "project": None, "artifact": None, "verdict": None,
+        "warnings": None, "readiness_gaps": None, "findings": None, "errors": [],
+        "review_checked": False, "approval": "not_checked", "package_status": "not_checked",
+    }
+    phase = "load"
+
+    def internal_failure():
+        # Exception messages and traces can contain submitted text or paths.
+        # No complete result does not mean a completed build/write rolled back.
+        report.update(status="internal_error", errors=["Unexpected verdict failure; see stderr."])
+        print(f"Unexpected verdict failure during {phase}; no complete result.", file=sys.stderr)
+
+    try:
+        data, template, spec, base = setfile.load_set(args.file, args.year, args.start_month)
+        phase = "build"
+        folder, manifest = build.build(data, template, spec, base)
+        phase = "record"
+        target, bad = review.record(args.file, args.sheet, data, manifest)
+        phase = "report"
+        relative = folder.relative_to(ROOT).as_posix()
+        findings = _safe_verdict_findings(bad)
+        # The record may have a stale submitted hash. This is the digest of the
+        # actual build checked by the existing record operation, not its claim.
+        report.update(
+            status="rejected" if bad else "ok", ok=not bad,
+            project={"id": manifest["id"], "year": manifest["year"],
+                     "start_month": manifest["start_month"], "printer": manifest["printer"],
+                     "template": str(manifest["template"]), "size": manifest["size"]},
+            artifact={"folder": relative, "manifest": relative + "/manifest.json",
+                      "files_dir": relative + "/files",
+                      "contact": relative + "/preview/contact.png",
+                      "contact_guides": relative + "/preview/contact-guides.png",
+                      "digest": manifest["hash"], "file_count": len(manifest["files"])},
+            verdict={"record_path": str(target), "state": "rejected" if bad else "accepted",
+                     "checked_build_digest": manifest["hash"]},
+            warnings=manifest["warnings"], readiness_gaps=manifest["not_ready"],
+            findings=findings, review_checked=True,
+        )
+    except Problem as problem:
+        if phase == "record":
+            report["errors"] = _safe_verdict_input_errors(problem.items)
+        elif phase in ("load", "build"):
+            # Existing technical Problems occur before the submitted sheet read.
+            report["errors"] = problem.items
+        else:
+            internal_failure()
+    except Exception:
+        internal_failure()
+    print(json.dumps(report, ensure_ascii=True))
+    return 0 if report["ok"] else 1
+
+
 def catalog_json():
     """Report only local template configuration, not live provider or project readiness."""
     report = {"schema_version": 1, "command": "catalog", "scope": "local_config",
@@ -246,6 +339,7 @@ def main(argv=None):
             p.add_argument("--json", action="store_true", help="emit one versioned blank review result")
         if command == "verdict":
             p.add_argument("sheet", type=Path)
+            p.add_argument("--json", action="store_true", help="emit one versioned verdict result")
         if command == "package":
             p.add_argument("--draft", action="store_true", help="skip sale gates and mark the package not for sale")
     args = parser.parse_args(argv)
@@ -264,6 +358,8 @@ def main(argv=None):
         return build_json(args)
     if args.command == "review" and args.json:
         return review_json(args)
+    if args.command == "verdict" and args.json:
+        return verdict_json(args)
     try:
         if args.command == "new":
             selectors = (args.printer, args.template, args.size)

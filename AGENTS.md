@@ -20,6 +20,8 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
 
 - Kiểm chỉ đọc phiếu cụ thể trước bàn giao: `python3 -B pcal.py review-check PHIEU.json --digest FULL_DIGEST --json`, lấy full digest từ kết quả review/build đã định, không reset phiếu để tìm đường dẫn. Exit 0 chỉ là cấu trúc và hash caller khớp; đọc `unfilled_fields` (phiếu trống vẫn có thể ok; false là đã điền chứ không phải đạt). Không coi danh sách rỗng là duyệt thật; không tự điền, không mở/render artifact, không lưu verdict/gói, review_checked false và approval/package_status not_checked. Người xem khác phải thực sự xem và chịu trách nhiệm nhận xét; giữ chốt verdict riêng. Lỗi hash/cấu trúc/file/đường dẫn có errors, không bỏ qua.
   
+- Chỉ khi có yêu cầu rõ ghi verdict từ phiếu đã do người xem khác lập, dùng `python3 -B pcal.py verdict sets/<id>.json PHIEU.json --json`. Đây là lệnh ghi/dựng lại, không phải review-check. Exit 0 và state accepted chỉ là chốt phiếu cũ đạt; exit 1 state rejected vẫn có thể đã lưu verdict, xem findings cố định (không có nội dung note). Nhận record_path thực trả và checked_build_digest của bản dựng được kiểm; không tự suy diễn hash phiếu stale khớp. Review_checked true khi có kết quả hoàn chỉnh, approval/package_status vẫn not_checked. Xem warnings/readiness_gaps và giữ các chốt quyền ảnh/owner/package riêng, không tự gửi/điền/duyệt. Lỗi report null không bảo đảm chưa ghi file; không chạy lại tự động.
+
 ## Ranh giới
 
 - `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng; dùng review-check cho phiếu cụ thể đã có. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.

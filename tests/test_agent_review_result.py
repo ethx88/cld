@@ -167,7 +167,7 @@ class AgentReviewResult(unittest.TestCase):
             build.assert_called_once()
             write.assert_called_once_with(folder, value)
         for argv, flag in [
-            (["verdict", str(SET), str(SET.with_name("qa-unused-review-sheet.json")), "--json"], "--json"),
+            (["verdict", str(SET), str(SET.with_name("qa-unused-review-sheet.json")), "--date-span"], "--date-span"),
             (["package", str(SET), "--json"], "--json"),
             (["review", str(SET), "--date-span"], "--date-span")]:
             out, err = io.StringIO(), io.StringIO()
