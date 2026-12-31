@@ -28,6 +28,8 @@ python3 -B -m unittest discover -s tests
 
 Sau `review`, điền trực tiếp phiếu `review-blank.json` tại đường dẫn được in rồi dùng chính đường dẫn đó cho `verdict`. Khi dựng lại đúng hash đầy đủ, script giữ nguyên file phiếu đã điền; bản dựng hash khác không nhận phiếu cũ. Gọi lại `review` là yêu cầu tạo phiếu trống mới, vì vậy giữ một bản sao nếu muốn làm lại phiếu mà không mất bản đã điền.
 
+`verdict` từ chối phiếu JSON sai cấu trúc (phiếu, `answers` hoặc câu trả lời đã biết không phải object) và ngày có dạng YYYY-MM-DD nhưng không tồn tại trong lịch, trước khi ghi đè `<set>.review.json`. Phiếu đúng cấu trúc nhưng không đạt (ví dụ kết luận không đạt, thiếu trả lời, ngày trống/sai dạng/tương lai, hash cũ, người viết tự duyệt) vẫn được lưu như trước. Định dạng đúng không xác thực người hay nội dung duyệt.
+
 ## Pha trăng (tùy chọn, mặc định tắt)
 
 Thêm `"moon_phases": true` vào file bộ lịch để vẽ bốn pha chính ở góc trên phải ô ngày: đĩa đặc = trăng mới, đĩa rỗng = trăng tròn, nửa trái tối = thượng huyền, nửa phải tối = hạ huyền (nhìn từ bắc bán cầu). `"moon_timezone"` là tên múi giờ IANA, mặc định `America/New_York`.

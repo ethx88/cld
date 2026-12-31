@@ -22,10 +22,17 @@
 - Nghiệm thu: cùng một lỗi sao chép phải giữ nguyên toàn bộ byte/mode/đường dẫn gói cũ, chạy lại rõ ràng mới tạo gói hợp lệ mới. Bìa đổi theo chú thích, 13 mặt còn lại đúng byte; phiếu cũ vẫn không hợp lệ cho hash mới, gói bán vẫn bị chặn, phiếu và bản ghi cũ được giữ. Kiểm nhỏ bổ sung lỗi copy/verify/OPEN, thay gói thành công và đích symlink/file không an toàn bị từ chối.
 - Học khái niệm staging trước commit từ [Git v2.51.0, lockfile.h](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/lockfile.h#L5-L32) ([GPLv2](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/COPYING)). Không sao chép mã hay thêm dependency; thao tác thay thư mục có nội dung không có cùng bảo đảm như rename file. Chưa xử lý lỗi tại bước xóa/rename cuối, mất điện hoặc ghi đồng thời; chưa in thử.
 
+## 2026-12-31 — Giai đoạn 4: bảo toàn phiếu duyệt trước đầu vào sai cấu trúc
+
+- Nền: `ed4b3f7be63c24e393d2c3771abde10998c638e2`. Đã tái hiện bằng CLI với phiếu tổng hợp hợp lệ đã lưu: phiếu gốc là list, `answers` là list/null hoặc câu trả lời đã biết là list đều ghi đè phiếu trước khi báo lỗi; ngày 2025-02-30 đúng hình thức nhưng không tồn tại vẫn được nhận. Phiếu lịch sử sai cấu trúc hợp lệ JSON còn làm chốt gói bán traceback. Không phải sự cố dữ liệu người dùng thật.
+- Cải tiến: chốt cấu trúc dùng chung trước ghi bản duyệt và khi kiểm bản duyệt đã lưu. Phiếu/answers/câu trả lời đã biết phải là object nếu có (thiếu câu trả lời vẫn là kết luận không đạt như trước); ngày YYYY-MM-DD phải tồn tại trong lịch. Không đọc phiếu sai cấu trúc như phán quyết mới, giữ nguyên byte/mode bản đã có. Không đổi kiểm người duyệt, hash, owner, quyền ảnh, render/gói.
+- Nghiệm thu: 20 lệnh CLI tổng hợp trên các bản sao độc lập, 5 phiếu sai cấu trúc và một phiếu lịch sử được chặn an toàn; 8 kết luận không đạt đúng cấu trúc, ngày trống/khác dạng/tương lai, hash cũ/người viết và phiếu hợp lệ thay thế vẫn có hành vi cũ. JSON sai cú pháp lúc nộp vốn đã bị chặn; không mở rộng sang mọi kiểu giá trị hoặc lỗi đọc JSON lịch sử. 14 mặt in, manifest, preview, gói nháp và phiếu đã điền không đổi. Chốt owner/placeholder vẫn chặn gói bán.
+- Đối chiếu API chuẩn: [CPython v3.12.16](https://github.com/python/cpython/tree/2c2462afc5d978d31f3d073001fc202d269917ff), [date.fromisoformat](https://github.com/python/cpython/blob/2c2462afc5d978d31f3d073001fc202d269917ff/Modules/_datetimemodule.c#L3057-L3093) và [kiểm ngày trong tháng](https://github.com/python/cpython/blob/2c2462afc5d978d31f3d073001fc202d269917ff/Modules/_datetimemodule.c#L451-L468) ([PSF License v2](https://github.com/python/cpython/blob/2c2462afc5d978d31f3d073001fc202d269917ff/LICENSE)). Chỉ gọi stdlib với ngày có dạng chuẩn hiện có; không mở rộng cú pháp ISO, không chép mã hay thêm dependency. Đây là kiểm cấu trúc, không xác thực sự thật hoặc người duyệt.
+
 ## Tiếp theo (chưa thực hiện)
 
 1. Kiểm riêng lỗi tại bước công bố cuối của build/out (xóa/rename), sau khi đã chuẩn bị gói đầy đủ; chưa bảo đảm giao dịch khi mất điện hoặc nhiều người ghi đồng thời.
-2. Kiểm kiểu dữ liệu lồng và ngày của phiếu duyệt; lỗi cần chỉ đúng trường, không biến lời tự khai thành bằng chứng xác thực.
+2. Rà riêng các lỗi đọc JSON lịch sử hoặc cấu hình khác chưa nằm trong chốt cấu trúc phiếu duyệt; không biến lời tự khai thành bằng chứng xác thực.
 3. Kiểm lịch nhuận/xuyên năm trên các khổ và ảnh contact sheet; xác minh lại chuẩn chỉ khi có nguồn hợp lệ, không tự bỏ `unverified`.
 4. Đo chi phí nén/đọc/resize trên cùng dữ liệu nếu cần tối ưu; giữ byte và hash khi có thể. Không suy diễn về tốc độ toàn hệ thống hay bản in.
 
