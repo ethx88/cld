@@ -6,7 +6,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from printcal import ROOT, Problem, build, package, review, setfile, status
+from printcal import ROOT, Problem, build, dates, package, review, setfile, status
 
 STARTER_PALETTE = {"placeholder": "hills"}
 
@@ -39,17 +39,21 @@ def explicit_starter(set_id, printer, template_id, size, provider=None):
 
 def check_json(args):
     """Run the existing read-only check with a versioned, complete JSON report."""
+    include_span = getattr(args, "date_span", False)
     report = {
-        "schema_version": 1, "command": "check", "status": "error", "ok": False,
+        "schema_version": 2 if include_span else 1, "command": "check", "status": "error", "ok": False,
         "project": None, "spec": None, "warnings": None, "readiness_gaps": None,
         "errors": [], "review_checked": False, "package_status": "not_checked",
         "next_action": "fix_errors",
     }
+    if include_span:
+        report["date_span"] = None
     try:
         data, template, spec, base = setfile.load_set(args.file, args.year, args.start_month)
         build.check(data)
         warnings = build.check_layout(data, spec, base)
         gaps = build.readiness(data)
+        span = dates.date_span(data) if include_span else None
         # Do not publish partial success if a later check fails.
         report.update(
             status="ok", ok=True,
@@ -61,6 +65,8 @@ def check_json(args):
             warnings=warnings, readiness_gaps=gaps,
             next_action="resolve_readiness" if warnings or gaps else "build_and_review",
         )
+        if include_span:
+            report["date_span"] = span
     except Problem as problem:
         report["errors"] = problem.items
     except Exception:
@@ -127,7 +133,10 @@ def main(argv=None):
         p.add_argument("--year", type=int)
         p.add_argument("--start-month", type=int)
         if command == "check":
+            check_parser = p
             p.add_argument("--json", action="store_true", help="emit one versioned JSON check report")
+            p.add_argument("--date-span", action="store_true",
+                           help="include informational date coverage (with --json, schema 2)")
         if command == "verdict":
             p.add_argument("sheet", type=Path)
         if command == "package":
@@ -137,8 +146,11 @@ def main(argv=None):
         return catalog_json()
     if args.command == "status":
         return status_json(args)
-    if args.command == "check" and args.json:
-        return check_json(args)
+    if args.command == "check":
+        if args.date_span and not args.json:
+            check_parser.error("--date-span requires --json")
+        if args.json:
+            return check_json(args)
     try:
         if args.command == "new":
             selectors = (args.printer, args.template, args.size)

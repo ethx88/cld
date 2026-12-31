@@ -69,6 +69,14 @@
 - Học khái niệm validate/generate/print tách khỏi tạo tài nguyên từ [kubectl v0.32.0, create_configmap.go](https://github.com/kubernetes/kubectl/blob/1166f0c621986ed7aed15cc4f6cb813095ff2ed2/pkg/cmd/create/create_configmap.go#L194-L228) ([Apache-2.0](https://github.com/kubernetes/kubectl/blob/1166f0c621986ed7aed15cc4f6cb813095ff2ed2/LICENSE)): nhánh client dry-run tại Run không gọi create API, rồi in object. CLD toàn bộ local, không sao chép mã/chạy upstream hoặc thêm dependency.
 - Hướng agent tiếp theo: chỉ thêm schema/điểm sửa lỗi khác khi có bằng chứng cụ thể, không đổi các chốt duyệt thật.
 
+## 2026-12-31 — Giai đoạn 10: phạm vi ngày hiệu lực cho agent
+
+- Nền: `45dc8459a0505328986baf17fbdc9f1a2af4203c`. Đã tái hiện bằng mẫu Dreamship desk: tháng bắt đầu mặc định 1 có nhãn March 20, 2027 tại pg3; override tháng 7 giữ ngày trong map của năm nhưng không có ô nào được vẽ trong 12 tháng, check vẫn đạt kỹ thuật và còn điều kiện bán chưa đủ. Dữ liệu mẫu tổng hợp, không phải sự cố người dùng.
+- Thêm riêng `check SET --json --date-span`, schema_version 2 với date_span chứa tháng đầu/cuối từ slot hiệu lực và chỉ số gốc/ngày tuyệt đối ngoài phạm vi, giữ mục trùng, không báo ngày lặp. Lỗi giữ date_span null; schema 1/mặc định, exit/next_action/warnings/readiness/duyệt/gói, dữ liệu và công thức hash không đổi. Không tự sửa ngày hay locale.
+- Nghiệm thu 39 lượt CLI tổng hợp: 10 bộ đối chiếu human/schema 1/opt-in, các chốt cũ và parser; 3 lượt dựng riêng và một lượt trace check thật kiểm 1462 ô ngày trên hai lượt xuyên năm, gồm biên trước/sau và ngày đầu/cuối phạm vi, ngày nhuận và ngày lặp (nhãn Leap trùng trong fixture, kiểm chỉ số riêng). Đọc lại 42 mặt RGB PNG, pixel, DPI hai trục, CRC/IDAT và hash đầy đủ; bản Jan trùng 14 file/preview lịch sử, các check không ghi file; so toàn bộ artifact/phiếu/gói cũ. So byte, manifest và trace A/B; không in hay gọi nhà in.
+- Học phân biệt iterator ngày đệm thật và số 0 ngoài tháng từ [CPython v3.12.12, calendar.py](https://github.com/python/cpython/blob/4a5632fbf9bf59477c540e3f53fa7cdbeea3e3f5/Lib/calendar.py#L216-L246) ([PSF License v2](https://github.com/python/cpython/blob/4a5632fbf9bf59477c540e3f53fa7cdbeea3e3f5/LICENSE)). CLD dùng slot tháng hiện có, không chép mã, không chạy upstream hoặc thêm dependency.
+- Hướng agent tiếp theo: chỉ thêm thông tin trước dựng khi có bằng chứng cụ thể và giữ tách khỏi điều kiện bán.
+
 ## Tiếp theo (chưa thực hiện)
 
 1. Kiểm riêng lỗi tại bước công bố cuối của build/out (xóa/rename), sau khi đã chuẩn bị gói đầy đủ; chưa bảo đảm giao dịch khi mất điện hoặc nhiều người ghi đồng thời.

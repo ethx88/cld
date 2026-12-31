@@ -15,6 +15,22 @@ def month_of(year, start_month, index):
     return year + carry, month + 1
 
 
+def date_span(data):
+    """Informational coverage of validated one-off events in effective month slots."""
+    months = [month_of(data["year"], data["start_month"], i) for i in range(12)]
+    outside = []
+    for i, event in enumerate(data["events"]):
+        text = event["date"]
+        if len(text) == 10:  # validated dates; MM-DD repeats and is not reported
+            day = dt.date.fromisoformat(text)
+            if text == day.isoformat() and (day.year, day.month) not in months:
+                outside.append({"index": i, "date": text})
+    first, last = months[0], months[-1]
+    return {"first_month": f"{first[0]:04d}-{first[1]:02d}",
+            "last_month": f"{last[0]:04d}-{last[1]:02d}",
+            "outside_one_off_events": outside}
+
+
 def easter(year):
     a, b, c = year % 19, year // 100, year % 100
     d, e = divmod(b, 4)

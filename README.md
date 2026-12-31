@@ -85,6 +85,22 @@ Ngoài `catalog --json` và `status ... --json`, `check` hỗ trợ `--json`. L�
 - `review_checked: false` và `package_status: "not_checked"` luôn cố định: lệnh không kiểm phiếu duyệt hay chốt đóng gói. `next_action` chỉ là gợi ý: `fix_errors` (sửa lỗi), `inspect_error` (xem chẩn đoán), `resolve_readiness` (xử lý các cảnh báo/điểm còn thiếu), hoặc `build_and_review` (dựng và duyệt độc lập sau khi được phép). Không tự chạy hành động tiếp theo.
 - Lỗi cú pháp gọi lệnh (ví dụ tham số sai kiểu) vẫn dùng argparse, exit 2, usage ở stderr và không có JSON. Lệnh mặc định không đổi, không cần đổi cách đọc của người dùng.
 
+#### Kiểm phạm vi ngày (opt-in, schema 2)
+
+```sh
+python3 -B pcal.py check sets/dreamship-desk-2027.json --start-month 7 --json --date-span
+```
+
+Khi đổi năm/tháng bắt đầu, ngày một lần có thể không còn ô lịch. Chỉ khi thêm `--date-span` cùng `--json`, kết quả check dùng `schema_version: 2` và thêm `date_span`:
+
+```json
+{"first_month":"2027-07","last_month":"2028-06","outside_one_off_events":[{"index":0,"date":"2027-03-20"}]}
+```
+
+- Tháng đầu/cuối lấy từ 12 slot tháng hiệu lực (kể cả override); `index` là vị trí từ 0 trong mảng events gốc, giữ cả các mục trùng ngày. Chỉ báo ngày một lần dạng chính xác YYYY-MM-DD nằm ngoài phạm vi; không báo ngày lặp MM-DD, kể cả 02-29 khi không có ô tương ứng trong phạm vi. Danh sách rỗng chỉ nói không có ngày một lần ngoài phạm vi, không xác nhận nội dung đầy đủ.
+- Khi check lỗi đã biết hoặc lỗi nội bộ, date_span là null. Vẫn một object ASCII + LF, giữ exit code, warnings, readiness_gaps, errors, next_action, review_checked và package_status như check cũ. Không có `--json` thì `--date-span` là lỗi cú pháp (exit 2); check JSON v1 và check mặc định giữ nguyên.
+- Đây là thông tin để agent đối chiếu brief trước khi dựng, không tự dịch chuyển/xóa sự kiện, không sửa locale hoặc bất kỳ điều kiện bán/duyệt nào. Lượt check này vẫn chỉ đọc, kiểm bố cục trong bộ nhớ; không dựng file in.
+
 Kiểm đầu vào JSON: bộ lịch phải là object; `cover`, `theme` (nếu khai) và từng phần tử trong `months`/`events` phải là object, `months` là mảng. Lỗi hình dạng ở các trường này báo `errors` theo đường dẫn trường (ví dụ `months[0]: must be an object`, `events: must be an array`) thay vì traceback nội bộ. Dùng mảng cho `events` (không có sự kiện thì `[]`); giá trị rỗng `{}` và `""` trước đây vẫn được chấp nhận và giữ nguyên để không đổi dữ liệu gắn hash. Đây không phải schema toàn diện cho mọi trường; lỗi ngoài dự kiến thực sự vẫn là `internal_error`.
 
 Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).

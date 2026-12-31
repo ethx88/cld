@@ -12,7 +12,7 @@ Chạy từ thư mục gốc: `python3 -B pcal.py ...`. Nói với chủ dự á
 1. **Nghiên cứu.** Ai mua, ai dùng, họ làm gì với tờ lịch. Cần ba loại bằng chứng: `use`, `buyer`, `counter` (lý do có thể không bán được), từ ít nhất hai trang bạn đã tự mở và đọc. Bài bán hàng của nhà cung cấp công cụ là bằng chứng yếu, ghi vào `limitation`. Không bịa.
 2. **Chủ dự án chọn.** Bạn không tự điền `research.selection`.
 3. **Viết JSON.** Chọn dòng hợp lệ trong `catalog --json`; lấy mẫu qua `new <id> --stdout --printer dreamship --template desk-calendar --size 10x5` (đổi tuple theo lựa chọn). Printify chỉ thêm `--provider <id>` nếu đã chọn provider hợp khổ. Stdout không ghi file; lưu riêng vào file mới, chỉnh nội dung rồi kiểm. Hoặc dùng `new <id>` như trước (mẫu Printify mặc định; nếu đổi sang Dreamship phải bỏ provider không phù hợp). Ghi quyền ảnh theo bằng chứng thật, không bịa quyền; không tự ghi lựa chọn owner hay duyệt.
-4. **check, build.** Mở `preview/contact.png` và `contact-guides.png`; mở vài file trong `files/` ở cỡ thật.
+4. **check, build.** Khi đổi năm/tháng bắt đầu hoặc có ngày ghi cụ thể, chạy `check sets/<id>.json --json --date-span` trước: schema 2 báo tháng đầu/cuối và chỉ số sự kiện một lần ngoài phạm vi, không báo sự kiện lặp. Xem lại theo brief; không tự dời/xóa ngày hoặc tự chọn locale, đây không phải điều kiện duyệt/bán. Nếu date_span null thì kiểm chưa thành công. Mở `preview/contact.png` và `contact-guides.png`; mở vài file trong `files/` ở cỡ thật.
 5. **Người khác duyệt.** `review`, người xem (lượt làm việc khác) điền phiếu, `verdict`. Người viết không tự duyệt.
 6. **package.** Chưa đủ điều kiện thì `package --draft` và nói rõ đó là nháp.
 
