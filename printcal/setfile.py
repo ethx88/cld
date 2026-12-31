@@ -320,16 +320,43 @@ def _art(where, value, base, bad):
         bad.append(f"{where}.focus: two numbers 0..1")
 
 
+def _check_set_shapes(data):
+    """Report the container shapes used directly by load_set before dereferencing."""
+    bad = []
+    if not isinstance(data["cover"], dict):
+        bad.append("cover: must be an object")
+    months = data["months"]
+    if not isinstance(months, list):
+        bad.append("months: must be an array")
+    else:
+        bad += [f"months[{i}]: must be an object" for i, month in enumerate(months)
+                if not isinstance(month, dict)]
+    if "theme" in data and not isinstance(data["theme"], dict):
+        bad.append("theme: must be an object")
+    events = data.get("events", [])
+    if isinstance(events, list):
+        bad += [f"events[{i}]: must be an object" for i, event in enumerate(events)
+                if not isinstance(event, dict)]
+    elif not (isinstance(events, (dict, str)) and not events):
+        # Empty {} and "" have historically meant no events. Preserve the
+        # accepted raw values rather than normalizing content covered by hashes.
+        bad.append("events: must be an array")
+    _stop(bad)
+
+
 def load_set(path, year=None, start_month=None):
     path = Path(path)
     try:
         data = json.loads(path.read_text())
     except (OSError, ValueError) as error:
         raise Problem(f"{path}: {error}")
+    if not isinstance(data, dict):
+        raise Problem("set: must be a JSON object")
     bad = [f"unknown key '{k}'" for k in set(data) - KEYS]
     bad += [f"missing key '{k}'" for k in ("id", "title", "template", "size", "cover", "months", "written_by") if k not in data]
     if bad:
         raise Problem(bad)
+    _check_set_shapes(data)
     data = dict(data)
     data["year"] = year if year is not None else data.get("year", 2027)
     data["start_month"] = start_month if start_month is not None else data.get("start_month", 1)
