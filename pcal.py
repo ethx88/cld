@@ -78,6 +78,40 @@ def check_json(args):
     return 0 if report["ok"] else 1
 
 
+def build_json(args):
+    """Report the result of one explicit build, not a review or approval."""
+    report = {
+        "schema_version": 1, "command": "build", "status": "error", "ok": False,
+        "project": None, "artifact": None, "warnings": None, "readiness_gaps": None,
+        "errors": [], "review_checked": False, "package_status": "not_checked",
+    }
+    try:
+        data, template, spec, base = setfile.load_set(args.file, args.year, args.start_month)
+        folder, manifest = build.build(data, template, spec, base)
+        # Use the result just returned, not latest or any second filesystem scan.
+        relative = folder.relative_to(ROOT).as_posix()
+        report.update(
+            status="ok", ok=True,
+            project={"id": manifest["id"], "year": manifest["year"],
+                     "start_month": manifest["start_month"], "printer": manifest["printer"],
+                     "template": str(manifest["template"]), "size": manifest["size"]},
+            artifact={"folder": relative, "manifest": relative + "/manifest.json",
+                      "files_dir": relative + "/files",
+                      "contact": relative + "/preview/contact.png",
+                      "contact_guides": relative + "/preview/contact-guides.png",
+                      "digest": manifest["hash"], "file_count": len(manifest["files"])},
+            warnings=manifest["warnings"], readiness_gaps=manifest["not_ready"],
+        )
+    except Problem as problem:
+        report["errors"] = problem.items
+    except Exception:
+        # This reports a failure, not rollback of possible build side effects.
+        report.update(status="internal_error", errors=["Unexpected build failure; see stderr."])
+        traceback.print_exc(file=sys.stderr)
+    print(json.dumps(report, ensure_ascii=True))
+    return 0 if report["ok"] else 1
+
+
 def catalog_json():
     """Report only local template configuration, not live provider or project readiness."""
     report = {"schema_version": 1, "command": "catalog", "scope": "local_config",
@@ -137,6 +171,8 @@ def main(argv=None):
             p.add_argument("--json", action="store_true", help="emit one versioned JSON check report")
             p.add_argument("--date-span", action="store_true",
                            help="include informational date coverage (with --json, schema 2)")
+        if command == "build":
+            p.add_argument("--json", action="store_true", help="emit one versioned JSON build result")
         if command == "verdict":
             p.add_argument("sheet", type=Path)
         if command == "package":
@@ -151,6 +187,8 @@ def main(argv=None):
             check_parser.error("--date-span requires --json")
         if args.json:
             return check_json(args)
+    if args.command == "build" and args.json:
+        return build_json(args)
     try:
         if args.command == "new":
             selectors = (args.printer, args.template, args.size)

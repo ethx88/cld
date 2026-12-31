@@ -14,6 +14,8 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
 - Khi đổi năm/tháng bắt đầu hoặc có sự kiện ghi ngày cụ thể, dùng `check sets/<id>.json --json --date-span` (schema_version 2, opt-in). `date_span` báo tháng đầu/cuối hiệu lực và chỉ số gốc (từ 0) của các sự kiện một lần nằm ngoài 12 tháng; xem lại theo brief, không tự sửa hoặc xóa ngày, không chọn locale thay chủ dự án. Chỉ là thông tin, không phải lỗi/điều kiện bán; schema 1 không đổi, nếu kiểm lỗi thì date_span là null.
 - Khi kiểm báo `status: "error"`, sửa trường được chỉ ra trong `errors` (ví dụ `months[0]: must be an object`) rồi kiểm lại. `internal_error` là lỗi ngoài dự kiến: xem chẩn đoán stderr, không tự suy diễn thành lỗi dữ liệu hay bỏ qua chốt.
 
+- Khi đã được phép **dựng file**, dùng `python3 -B pcal.py build sets/<id>.json --json` để nhận đúng artifact vừa dựng (schema 1): folder, files_dir, manifest, contact, contact_guides, digest đầy đủ và file_count. Đây vẫn là build có ghi file, không phải check/dry-run. Đường dẫn tương đối gốc repo; không đoán `latest`, không coi OK là duyệt/bán, vẫn xem warnings/readiness_gaps và yêu cầu người duyệt khác. Lỗi có artifact null, không đảm bảo hoàn tác file đã ghi.
+
 ## Ranh giới
 
 - `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.
