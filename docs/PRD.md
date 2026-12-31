@@ -19,6 +19,7 @@ Dựng bộ lịch print-on-demand từ cấu hình JSON, có thể kiểm lại
 - Agent khám phá mẫu/khổ qua catalog JSON chỉ đọc, có kết quả hợp lệ theo chuẩn cục bộ và lỗi riêng của cấu hình bị chặn, không bỏ qua cấu hình lỗi hoặc suy diễn thành catalog trực tuyến.
 - Phân biệt một số lỗi hình dạng JSON tại biên nạp bộ lịch có thể sửa (trường/phần tử cụ thể trong errors) với lỗi nội bộ thật; không đổi dữ liệu hợp lệ, hash, schema kết quả hay quyền duyệt.
 - Agent xem bằng chứng bản dựng cũ chỉ đọc, tách khớp hash các mặt khai trong manifest, metadata hiệu lực và hash phiếu khỏi độ mới nguồn/duyệt/gói chưa kiểm. Không suy diễn tính xác thực hay chất lượng in, không tự dựng hoặc dùng file cũ bỏ qua chốt gói.
+- Agent lấy JSON khởi đầu chỉ stdout sau khi chọn đúng tuple cục bộ, provider nếu đã chọn phải hợp lệ với khổ; không tự chọn, không ghi đè hay bịa nghiên cứu/duyệt, giữ giao diện new cũ.
 - Agent có đường kiểm chỉ đọc với kết quả JSON có version, phân biệt lỗi kiểm, cảnh báo, điều kiện chưa đủ và trạng thái chưa kiểm duyệt/gói. Không biến kết quả kỹ thuật thành duyệt người, quyền ảnh hay phép đăng bán.
 
 ## Chưa xác minh / ngoài phạm vi

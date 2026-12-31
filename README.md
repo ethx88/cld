@@ -42,6 +42,19 @@ Lệnh không cần file bộ lịch, không dựng/đóng gói hay gọi nhà i
 - Exit 0, `status: "ok"`, `ok: true`: có mẫu và mọi dòng đều hợp lệ **theo cấu hình cục bộ**. Exit 1, `status: "error"`, `ok: false`: có dòng bị chặn hoặc không có file mẫu; lỗi toàn catalog nằm trong `errors`, lỗi riêng nằm ở từng dòng. Lỗi ngoài dự kiến: `status: "internal_error"`, exit 1, `entries: null`, thông báo chung stdout và chẩn đoán stderr, không xuất kết quả dở dang. Sai cú pháp vẫn exit 2, usage ở stderr.
 - Không kiểm dự án, ảnh, quyền, phiếu duyệt, readiness hay gói. Sau khi chọn mẫu hợp lệ và viết bộ lịch, dùng `check ... --json` riêng; không suy diễn `valid` thành phép bán.
 
+### JSON khởi đầu theo đúng cấu hình đã chọn (chỉ stdout)
+
+```sh
+python3 -B pcal.py new my-desk --stdout --printer dreamship --template desk-calendar --size 10x5
+python3 -B pcal.py new my-wall --stdout --printer printify --template 1368 --size 11x8.5 --provider 28
+```
+
+Chọn bộ `printer/template/size` từ dòng hợp lệ của `catalog --json`; phải khai đủ cả ba với `--stdout`. Lệnh chỉ kiểm đúng cấu hình cục bộ và chuẩn tương ứng bằng resolver hiện có, không duyệt mọi mẫu, không chọn thay provider hoặc hạ xuống mẫu mặc định. Chỉ thêm `--provider` khi đã chọn giá trị khai đúng khổ: bỏ tùy chọn thì **không có trường provider** (kể cả Printify); giá trị rỗng hoặc sai bị từ chối. Đây không phải catalog trực tuyến hay quyết định đặt in.
+
+Exit 0: đúng một object JSON bộ lịch (một dòng ASCII + LF) ở stdout, không phải envelope, không tạo/sửa file; có thể lưu riêng thành file mới để chỉnh rồi `check ... --json`. ID hợp lệ có thể đang tồn tại vì lệnh không ghi; người gọi phải tránh ghi đè khi lưu stdout. Mặc định năm/địa lý/người mua chỉ là mẫu để chỉnh, chưa có quyền ảnh, tác giả, nghiên cứu hay duyệt; placeholder và `research.selection: null` giữ nguyên. Lỗi tuple/provider/ID hoặc đường dẫn cấu hình không an toàn: exit 1, stdout rỗng, lỗi stderr; sai cú pháp exit 2. Giống catalog, kiểm đường dẫn đã chọn trước khi mở (không symlink/FIFO, không bảo đảm thay đổi đồng thời). Không gọi check/dựng/duyệt hay gói ngầm.
+
+`new ID` không có tùy chọn vẫn ghi mẫu cũ vào `sets/ID.json` (Printify 1368/11x8.5/provider99, phải chưa tồn tại). Không chấp nhận tùy chọn chọn tuple/provider nếu thiếu `--stdout`, tránh ghi file ngoài ý muốn. Khi đổi mẫu cũ sang Dreamship, cần bỏ trường provider không phù hợp; tùy chọn mới giúp tránh lỗi này.
+
 ### Bản dựng đã lưu cho agent (JSON, chỉ đọc)
 
 ```sh

@@ -252,6 +252,31 @@ def _catalog_dependencies(path):
             _catalog_path(printer_standard / path.name)
 
 
+def starter_template(printer_id, template_id, size):
+    """Resolve only the explicit local tuple, with the same safe catalog preflight."""
+    # Validate identifiers before constructing or inspecting any selected paths.
+    if ID.fullmatch(printer_id) is None:
+        raise Problem(f"printer: no data/printers/{printer_id}/printer.json")
+    if ID.fullmatch(template_id) is None or template_id == "printer":
+        raise Problem(f"template: no data/printers/{printer_id}/{template_id}.json")
+    folder = ROOT / "data" / "printers"
+    selected = folder / printer_id
+    path = selected / f"{template_id}.json"
+    if (_catalog_path(folder.parent, directory=True) and _catalog_path(folder, directory=True)
+            and _catalog_path(selected, directory=True) and _catalog_path(selected / "printer.json")
+            and _catalog_path(path)):
+        _catalog_dependencies(path)
+    # Missing regular paths still get the resolver's existing diagnostics.
+    return load_template(printer_id, template_id, size)
+
+
+def check_provider(template, printer_id, template_id, size, provider):
+    """Check the selected provider's membership and size, without choosing one."""
+    providers = template.get("providers", {})
+    if provider not in providers or size not in providers[provider]["sizes"]:
+        raise Problem(f"provider: '{provider}' does not offer {size}; see data/printers/{printer_id}/{template_id}.json")
+
+
 def catalog_entries():
     """Discover direct local template/size records and validate each with load_template."""
     folder = ROOT / "data" / "printers"
@@ -406,8 +431,8 @@ def load_set(path, year=None, start_month=None):
     printer = str(data.get("printer", DEFAULT_PRINTER))
     template, spec = load_template(printer, str(data["template"]), data["size"])
     provider = str(data.get("provider", ""))
-    if provider and (provider not in template.get("providers", {}) or data["size"] not in template["providers"][provider]["sizes"]):
-        raise Problem(f"provider: '{provider}' does not offer {data['size']}; see data/printers/{printer}/{data['template']}.json")
+    if provider:
+        check_provider(template, printer, str(data["template"]), data["size"], provider)
     dates.load_holidays(data["holidays"])
     dates.event_map(data["events"], [data["year"], data["year"] + 1])
     return data, template, spec, base
