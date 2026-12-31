@@ -20,6 +20,7 @@ python3 -B pcal.py new ten-bo-lich              # file khởi đầu trong sets/
 python3 -B pcal.py check sets/sample-2027.json  # JSON sai ở đâu, còn thiếu gì trước khi bán
 python3 -B pcal.py build sets/sample-2027.json  # 26 PNG + contact sheet
 python3 -B pcal.py review sets/sample-2027.json # phiếu trống cho người xem khác
+python3 -B pcal.py review-check PHIEU.json --digest FULL_DIGEST --json # kiểm cấu trúc, chỉ đọc
 python3 -B pcal.py verdict sets/sample-2027.json PHIEU.json
 python3 -B pcal.py package sets/sample-2027.json          # bản để chủ dự án duyệt
 python3 -B pcal.py package sets/sample-2027.json --draft  # bản nháp, ghi rõ không bán
@@ -126,6 +127,19 @@ Chỉ chạy khi được phép tạo **phiếu trống mới**. Đây là đún
 - Opt-in `--json` xuất đúng một object ASCII + LF, `schema_version: 1`, `command: "review"`. Exit 0, status ok/ok true: project và artifact cùng trường như build JSON; `review_sheet.path` là đường dẫn phiếu vừa ghi (tương đối gốc repo), `review_sheet.digest` là full digest bản dựng, `review_sheet.state: "blank"` là phiếu trống chờ người xem khác. Các warning/readiness_gaps nguyên theo manifest.
 - `review_checked: false`, `package_status: "not_checked"` luôn cố định. Không tự điền phiếu, đánh giá/đọc kết luận duyệt, lưu verdict hoặc đóng gói; không xác thực quyền hay đủ điều kiện bán. Người xem khác phải mở contact/guide và file in, điền nhận xét thật; quy trình `verdict` và chốt gói giữ nguyên.
 - Exit 1: lỗi đã biết trong errors hoặc internal_error với thông báo chung stdout/chẩn đoán stderr, project/artifact/review_sheet/warnings/readiness_gaps null. **Không suy diễn đã hoàn tác**: build có thể đã thành công và ghi file trước lỗi tạo phiếu hoặc xuất kết quả. Sai cú pháp exit 2 không JSON. Review mặc định giữ cách in và ghi file cũ.
+
+### Kiểm phiếu đã có cho agent (JSON, chỉ đọc)
+
+```sh
+python3 -B pcal.py review-check PHIEU.json --digest FULL_DIGEST --json
+```
+
+Dùng đường dẫn phiếu cụ thể trong repo và **full digest 64 ký tự hex thường từ bàn giao review/build mà người dùng định duyệt**, không đoán từ tiền tố hay gọi lại review để lấy đường dẫn. Lệnh chỉ đọc file phiếu được chỉ định: kiểm đường dẫn và từng thư mục cha cục bộ bằng metadata trước khi mở file thường, từ chối symlink, FIFO, thư mục và thành phần `..`; không bảo đảm an toàn trước thay đổi đường dẫn đồng thời. Không mở bộ lịch, latest, manifest/ảnh, không dựng, reset phiếu, lưu verdict hoặc gói.
+
+- Cần cả `--digest` và `--json`; stdout đúng một object ASCII + LF, `schema_version: 1`, `command: "review-check"`, `scope: "submitted_sheet"`. Exit 0 / status ok / ok true chỉ nói JSON qua **chốt cấu trúc phiếu đã có** và trường hash khớp đủ digest do caller cung cấp. `sheet` là đường dẫn tương đối gốc repo, `expected_digest`, `sheet_digest`, `digest_match: "matches"`; không xác thực digest đó là bản mới hoặc đúng file in.
+- `unfilled_fields` liệt kê trường chưa có giá trị đúng kiểu tối thiểu: reviewer/date cần chuỗi không toàn khoảng trắng, sáu câu trả lời đã biết cần `ok` boolean thật (cả false và true là đã điền), note cần chuỗi không toàn khoảng trắng. Phiếu trống hợp lệ về cấu trúc vẫn exit 0 nhưng còn trường chưa điền; danh sách rỗng không nghĩa câu trả lời đạt, có bằng chứng hay người xem khác. Không xuất tên người hay nội dung nhận xét, không đánh giá ngày tương lai/sai dạng, người viết tự duyệt, tính xác thực hoặc chốt bán.
+- Hash khác: exit 1, `digest_match: "mismatch"`, hai full digest và danh sách trường vẫn có, errors chỉ rõ khác hash. Lỗi cấu trúc (object phiếu/answers/câu đã biết hoặc ngày có dạng YYYY-MM-DD không tồn tại), digest sai dạng, file thiếu/sai JSON/đường dẫn không an toàn: exit 1, errors cụ thể, sheet/digest/unfilled_fields null, digest_match not_checked. Lỗi ngoài dự kiến: internal_error, thông báo chung stdout và chẩn đoán stderr, không có dữ liệu dở dang. Sai cú pháp exit 2 không JSON.
+- `review_checked: false`, `approval: "not_checked"`, `package_status: "not_checked"` luôn cố định. Đây không phải verdict/dry-run verdict, không thay việc người khác thực sự xem file/nguồn, không tự điền hay sửa phiếu, không cho phép duyệt hoặc đóng gói. `status` vẫn kiểm bằng chứng artifact lịch sử riêng; `verdict` rõ ràng vẫn dựng/ghi và áp dụng chốt cũ.
 
 Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).
 
