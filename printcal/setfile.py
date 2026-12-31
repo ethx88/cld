@@ -2,6 +2,7 @@
 import json
 import math
 import re
+import stat
 from pathlib import Path
 
 from . import ROOT, Problem, art, dates, moon
@@ -224,6 +225,85 @@ def load_template(printer_id, template_id, size):
     _check_size(where, spec)
     _check_standard(where, spec, printer_id, template_id, size)
     return template, spec
+
+
+def _catalog_path(path, directory=False):
+    """Catalog-only lstat preflight: never open/traverse an unsafe discovered path."""
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return False
+    expected = stat.S_ISDIR if directory else stat.S_ISREG
+    if not expected(mode):
+        kind = "directory" if directory else "regular file"
+        raise Problem(f"catalog: unsafe local path {path.relative_to(ROOT).as_posix()}; "
+                      f"expected {kind} (no symlinks)")
+    return True
+
+
+def _catalog_dependencies(path):
+    # load_template remains the validator; avoid automatic reads of unsafe
+    # printer/standard paths. Missing files still get its normal diagnostics.
+    _catalog_path(path.parent / "printer.json")
+    standards = ROOT / "data" / "standards"
+    if _catalog_path(standards, directory=True):
+        printer_standard = standards / path.parent.name
+        if _catalog_path(printer_standard, directory=True):
+            _catalog_path(printer_standard / path.name)
+
+
+def catalog_entries():
+    """Discover direct local template/size records and validate each with load_template."""
+    folder = ROOT / "data" / "printers"
+    paths = []
+    if _catalog_path(folder.parent, directory=True) and _catalog_path(folder, directory=True):
+        for directory in sorted(folder.iterdir()):
+            if stat.S_ISREG(directory.lstat().st_mode):
+                continue  # ordinary non-directory files are not printer folders
+            _catalog_path(directory, directory=True)
+            paths.extend(p for p in directory.iterdir() if p.suffix == ".json" and p.name != "printer.json")
+    if not paths:
+        raise Problem("catalog: no local template files found under data/printers")
+    entries = []
+    for path in sorted(paths, key=lambda p: (p.parent.name, p.stem)):
+        printer_id, template_id = path.parent.name, path.stem
+        try:
+            _catalog_path(path)
+        except Problem as problem:
+            # A nonregular .json or symlink must never be opened to find sizes.
+            entries.append({"printer": printer_id, "template": template_id, "size": None,
+                            "status": "blocked", "spec": None, "errors": problem.items})
+            continue
+        # Enumeration is not validation. Even a file whose sizes cannot be read
+        # gets a row; load_template supplies the same diagnostic as a real set.
+        sizes = None
+        try:
+            _, raw = _read(path)
+            sizes = raw.get("sizes")
+        except Problem:
+            pass
+        for size in sorted(sizes) if isinstance(sizes, dict) and sizes else [None]:
+            entry = {"printer": printer_id, "template": template_id, "size": size,
+                     "status": "blocked", "spec": None, "errors": []}
+            try:
+                _catalog_dependencies(path)
+                template, spec = load_template(printer_id, template_id, size)
+                entry.update(
+                    status="valid",
+                    spec={"printer_name": template["printer"]["name"], "template_name": template["name"],
+                          "product": template["product"], "format": spec["format"],
+                          "max_bytes": spec["max_bytes"], "dpi": spec["dpi"], "canvas_px": spec["canvas_px"],
+                          "canvas_mm": spec["canvas_mm"], "trim_in": spec["trim_in"],
+                          "bleed_in": spec["bleed_in"], "file_count": len(spec["pages"]),
+                          "variant_ids": spec["variant_ids"],
+                          "providers": [{"id": key, "name": provider["name"]}
+                                        for key, provider in sorted(template.get("providers", {}).items())
+                                        if size in provider["sizes"]]},
+                )
+            except Problem as problem:
+                entry["errors"] = problem.items
+            entries.append(entry)
+    return entries
 
 
 def _art(where, value, base, bad):

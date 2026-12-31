@@ -14,6 +14,7 @@ Quy trình làm một bộ lịch, từ chọn ý tưởng đến gói chờ duy
 Cần Python 3 và Pillow. Không cần mạng hay tài khoản. Font (Inter, Fraunces, giấy phép OFL) nằm trong `fonts/`.
 
 ```sh
+python3 -B pcal.py catalog --json            # mẫu/khổ theo cấu hình cục bộ
 python3 -B pcal.py new ten-bo-lich              # file khởi đầu trong sets/
 python3 -B pcal.py check sets/sample-2027.json  # JSON sai ở đâu, còn thiếu gì trước khi bán
 python3 -B pcal.py build sets/sample-2027.json  # 26 PNG + contact sheet
@@ -26,13 +27,27 @@ python3 -B -m unittest discover -s tests
 
 `--year 2028` và `--start-month 7` ghi đè giá trị trong file.
 
+### Khám phá cấu hình cho agent (JSON, chỉ đọc)
+
+```sh
+python3 -B pcal.py catalog --json
+```
+
+Lệnh không cần file bộ lịch, không dựng/đóng gói hay gọi nhà in. Đọc đúng một object JSON (một dòng ASCII, schema_version số nguyên `1`, `command: "catalog"`, `scope: "local_config"`):
+
+- `entries` liệt kê các bộ printer/template/size theo thứ tự chuỗi, từ file JSON mẫu trực tiếp trong `data/printers/<printer>/` (không duyệt đệ quy, không liệt kê thư mục chỉ có printer.json). Mỗi cấu hình đi qua cùng chốt chuẩn với bộ lịch.
+- Dòng `status: "valid"` có `spec`: printer_name, template_name, product, format và max_bytes hiệu lực, dpi, canvas_px, canvas_mm, trim_in, bleed_in, file_count (số mặt khai trong mẫu), variant_ids, providers (id/name có khai đúng khổ trong dữ liệu cục bộ). ID là tham chiếu trong snapshot, không xác nhận hàng, giá hay khả năng đặt in hiện tại.
+- Dòng `status: "blocked"` có `spec: null` và `errors` chứa thông báo gốc của chốt kiểm; nếu không đọc/liệt kê được khổ thì vẫn có một dòng với `size: null`. Không đoán hoặc tự sửa chuẩn. Dòng hợp lệ khác vẫn có mặt trong kết quả. Catalog không tự mở file mẫu/liên kết cấu hình hoặc thư mục không an toàn (symlink, FIFO, file không thường); không bảo đảm trước việc thay đường dẫn đồng thời.
+- Exit 0, `status: "ok"`, `ok: true`: có mẫu và mọi dòng đều hợp lệ **theo cấu hình cục bộ**. Exit 1, `status: "error"`, `ok: false`: có dòng bị chặn hoặc không có file mẫu; lỗi toàn catalog nằm trong `errors`, lỗi riêng nằm ở từng dòng. Lỗi ngoài dự kiến: `status: "internal_error"`, exit 1, `entries: null`, thông báo chung stdout và chẩn đoán stderr, không xuất kết quả dở dang. Sai cú pháp vẫn exit 2, usage ở stderr.
+- Không kiểm dự án, ảnh, quyền, phiếu duyệt, readiness hay gói. Sau khi chọn mẫu hợp lệ và viết bộ lịch, dùng `check ... --json` riêng; không suy diễn `valid` thành phép bán.
+
 ### Kiểm cho agent (JSON, chỉ đọc)
 
 ```sh
 python3 -B pcal.py check sets/sample-2027.json --json
 ```
 
-Chỉ `check` hỗ trợ `--json`. Lệnh không dựng file, không sửa JSON/phiếu duyệt/gói đã có; `--year`/`--start-month` vẫn là giá trị cho lượt kiểm. Đọc **cả exit code và một object trên stdout** (schema_version là số nguyên `1`):
+Ngoài `catalog --json`, `check` hỗ trợ `--json`. Lệnh kiểm không dựng file, không sửa JSON/phiếu duyệt/gói đã có; `--year`/`--start-month` vẫn là giá trị cho lượt kiểm. Đọc **cả exit code và một object trên stdout** (schema_version là số nguyên `1`):
 
 - `status: "ok"`, `ok: true`, exit 0: kiểm cấu hình và bố cục đạt, **không đồng nghĩa đủ điều kiện bán**. `warnings` và `readiness_gaps` là hai danh sách thông báo gốc, có thể không rỗng; `errors` rỗng.
 - `status: "error"`, `ok: false`, exit 1: lỗi kiểm đã biết; `errors` chứa thông báo gốc. `status: "internal_error"`, exit 1: lỗi ngoài dự kiến, stdout chỉ có thông báo chung, xem stderr để chẩn đoán. Khi lỗi, `project`, `spec`, `warnings` và `readiness_gaps` là null (chưa có kết quả hoàn chỉnh, không coi là không có vấn đề).

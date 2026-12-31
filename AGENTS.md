@@ -6,11 +6,12 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
 
 - Đọc [README.md](README.md), [PRD](docs/PRD.md) và [nhật ký giai đoạn](docs/PHASES.md).
 - Dùng [calendar-set](skills/calendar-set/SKILL.md) để viết JSON và [lich-printify](skills/lich-printify/SKILL.md) cho quy trình nghiên cứu, người viết, người duyệt khác và chủ dự án.
+- Khám phá mẫu/khổ trước khi viết JSON: `python3 -B pcal.py catalog --json`. Đây chỉ là dữ liệu cấu hình cục bộ; chỉ dùng dòng `status: "valid"`, xem lỗi từng dòng bị chặn dù còn dòng hợp lệ. Không phải catalog trực tuyến hay duyệt bán.
 - Chạy từ thư mục gốc: `python3 -B pcal.py check sets/<id>.json --json`. Đây là kiểm chỉ đọc; đọc exit code và một JSON object schema_version 1. `ok: true` chỉ nói kiểm kỹ thuật đạt. Xem `warnings`, `readiness_gaps`, `errors`; `review_checked` luôn false, `package_status` luôn not_checked. `next_action` là gợi ý, không phải phép tự chạy.
 
 ## Ranh giới
 
-- `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ kiểm thì không gọi chúng. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.
+- `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.
 - Không tự ghi lựa chọn chủ dự án, tự xác nhận quyền ảnh hoặc bịa nghiên cứu/duyệt. Thiếu điều kiện thì chỉ gói nháp khi được yêu cầu, ghi rõ không bán. Không bỏ qua chốt bằng sửa chuẩn/phiếu, không đăng hoặc tải lên nhà in, không đặt in/chi tiền.
 - Thông số nhà in lấy từ `data/printers/` và `data/standards/`; không đoán thông số chưa xác minh. Xem `preview/contact.png`, `contact-guides.png` và ảnh in thật, không suy diễn chất lượng in vật lý.
 
