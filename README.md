@@ -103,6 +103,18 @@ Khi đổi năm/tháng bắt đầu, ngày một lần có thể không còn ô 
 
 Kiểm đầu vào JSON: bộ lịch phải là object; `cover`, `theme` (nếu khai) và từng phần tử trong `months`/`events` phải là object, `months` là mảng. Lỗi hình dạng ở các trường này báo `errors` theo đường dẫn trường (ví dụ `months[0]: must be an object`, `events: must be an array`) thay vì traceback nội bộ. Dùng mảng cho `events` (không có sự kiện thì `[]`); giá trị rỗng `{}` và `""` trước đây vẫn được chấp nhận và giữ nguyên để không đổi dữ liệu gắn hash. Đây không phải schema toàn diện cho mọi trường; lỗi ngoài dự kiến thực sự vẫn là `internal_error`.
 
+### Kết quả bản dựng cho agent (JSON, có ghi file)
+
+```sh
+python3 -B pcal.py build sets/dreamship-desk-2027.json --json
+```
+
+Chỉ dùng khi đã được phép dựng. Đây là đúng lệnh build hiện có (ghi/thay thế file như trước, có thể giữ phiếu cùng digest), không phải check hay dry-run. `--year` và `--start-month` vẫn áp dụng. Chỉ riêng opt-in `--json` xuất một object ASCII + LF, `schema_version: 1`, `command: "build"`:
+
+- Exit 0, status ok/ok true: project gồm id/year/start_month/printer/template/size hiệu lực. artifact gồm folder, manifest, files_dir, contact, contact_guides (đường dẫn tương đối gốc repo), digest **đầy đủ** và file_count, lấy từ đúng bản dựng vừa trả về; không đọc lại latest hoặc dựng lần hai. Mở contact/contact_guides rồi các file in để người duyệt khác xem.
+- warnings và readiness_gaps lấy nguyên từ manifest (có thể còn thiếu để bán), errors rỗng. `review_checked: false`, `package_status: "not_checked"` luôn cố định, kể cả khi bản dựng giữ phiếu cũ; không bảo đảm độ mới sau lệnh, không xác thực quyền ảnh, phê duyệt hay đủ điều kiện bán. Build không gọi review/verdict/package.
+- Exit 1, status error/ok false: lỗi kiểm hoặc dựng đã biết trong errors. internal_error: lỗi ngoài dự kiến, chỉ thông báo chung stdout và chẩn đoán stderr. project, artifact, warnings, readiness_gaps đều null khi lỗi; **không hứa hoàn tác** các file có thể đã ghi trước lỗi. Sai tham số vẫn argparse exit 2, không JSON. Lệnh build không có `--json` giữ nguyên cách in cũ.
+
 Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).
 
 Sau `review`, điền trực tiếp phiếu `review-blank.json` tại đường dẫn được in rồi dùng chính đường dẫn đó cho `verdict`. Khi dựng lại đúng hash đầy đủ, script giữ nguyên file phiếu đã điền; bản dựng hash khác không nhận phiếu cũ. Gọi lại `review` là yêu cầu tạo phiếu trống mới, vì vậy giữ một bản sao nếu muốn làm lại phiếu mà không mất bản đã điền.
