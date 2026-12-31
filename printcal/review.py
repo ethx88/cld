@@ -24,8 +24,35 @@ def blank(manifest):
             "answers": {key: {"question": q, "ok": None, "note": ""} for key, q in QUESTIONS.items()}}
 
 
-def problems(sheet, data, digest):
+def structural_problems(sheet):
+    """Malformed JSON shapes cannot be recorded as a review verdict."""
+    if not isinstance(sheet, dict):
+        return ["review: sheet must be an object"]
     bad = []
+    answers = sheet.get("answers", {})
+    if not isinstance(answers, dict):
+        bad.append("review.answers: must be an object")
+    else:
+        for key in QUESTIONS:
+            if key in answers and not isinstance(answers[key], dict):
+                bad.append(f"review.{key}: answer must be an object")
+
+    # Keep missing, blank, noncanonical and future dates on the existing
+    # semantic verdict path. A canonical-looking but impossible date is
+    # malformed rather than a real review date.
+    value = sheet.get("date")
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        try:
+            date.fromisoformat(value)
+        except ValueError:
+            bad.append("review: date must be a real calendar date")
+    return bad
+
+
+def problems(sheet, data, digest):
+    bad = structural_problems(sheet)
+    if bad:
+        return bad
     if sheet.get("hash") != digest:
         bad.append("review: it was written for a different build; review the current one")
     mine, theirs = name(data["written_by"]), name(str(sheet.get("reviewer", "")))
@@ -53,6 +80,10 @@ def record(path, sheet_path, data, manifest):
         sheet = json.loads(sheet_path.read_text())
     except (OSError, ValueError) as error:
         raise Problem(f"{sheet_path}: {error}")
+    # Reject malformed input before touching a previously stored verdict.
+    bad = structural_problems(sheet)
+    if bad:
+        raise Problem(bad)
     target = path.with_suffix(".review.json")
     target.write_text(json.dumps(sheet, indent=1, ensure_ascii=False))
     return target, problems(sheet, data, manifest["hash"])
