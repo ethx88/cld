@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print-on-demand calendar files: catalog, status, new, check, build, review, verdict, package."""
+"""Print-on-demand calendar files: catalog, status, review-check, new, check, build, review, verdict, package."""
 import argparse
 import json
 import sys
@@ -189,6 +189,26 @@ def status_json(args):
     return 0 if report["ok"] else 1
 
 
+def review_check_json(args):
+    """Inspect an explicit local sheet without building, recording or judging it."""
+    report = {
+        "schema_version": 1, "command": "review-check", "scope": "submitted_sheet",
+        "status": "error", "ok": False, "sheet": None, "expected_digest": None,
+        "sheet_digest": None, "digest_match": "not_checked", "unfilled_fields": None,
+        "review_checked": False, "approval": "not_checked", "package_status": "not_checked",
+        "errors": [],
+    }
+    try:
+        report.update(review.inspect_submitted_sheet(args.sheet, args.digest))
+    except Problem as problem:
+        report["errors"] = problem.items
+    except Exception:
+        report.update(status="internal_error", errors=["Unexpected review-check failure; see stderr."])
+        traceback.print_exc(file=sys.stderr)
+    print(json.dumps(report, ensure_ascii=True))
+    return 0 if report["ok"] else 1
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pcal.py", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -199,6 +219,10 @@ def main(argv=None):
     p.add_argument("--year", type=int)
     p.add_argument("--start-month", type=int)
     p.add_argument("--json", action="store_true", required=True, help="emit one versioned JSON status report")
+    p = sub.add_parser("review-check", help="inspect a local submitted review sheet without judging it")
+    p.add_argument("sheet", type=Path)
+    p.add_argument("--digest", required=True, help="expected full lowercase SHA-256 digest supplied by caller")
+    p.add_argument("--json", action="store_true", required=True, help="emit one versioned JSON sheet report")
     new_parser = sub.add_parser("new")
     new_parser.add_argument("id")
     new_parser.add_argument("--stdout", action="store_true", help="emit a validated starter JSON without writing a file")
@@ -229,6 +253,8 @@ def main(argv=None):
         return catalog_json()
     if args.command == "status":
         return status_json(args)
+    if args.command == "review-check":
+        return review_check_json(args)
     if args.command == "check":
         if args.date_span and not args.json:
             check_parser.error("--date-span requires --json")

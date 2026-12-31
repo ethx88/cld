@@ -1,9 +1,11 @@
 """Independent review: a blank sheet for someone else, and the verdict bound to one build."""
 import json
 import re
+import stat
 from datetime import date
+from pathlib import Path
 
-from . import Problem
+from . import ROOT, Problem
 
 QUESTIONS = {
     "pictures": "Every month picture suits the month and the set, with nothing important under the coil or hole.",
@@ -94,3 +96,66 @@ def stored(path, data, digest):
     if not target.is_file():
         return ["review: nobody has reviewed this set (pcal.py review, then verdict)"]
     return problems(json.loads(target.read_text()), data, digest)
+
+
+def inspect_submitted_sheet(path, expected_digest):
+    """Read one local sheet's structure and caller-supplied digest, not a verdict."""
+    if not isinstance(expected_digest, str) or re.fullmatch(r"[0-9a-f]{64}", expected_digest) is None:
+        raise Problem("review-check: --digest must be a full lowercase SHA-256 digest")
+
+    # Lexical containment: do not resolve() or follow a symlink to inspect it.
+    path = Path(path)
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    try:
+        rel = path.relative_to(ROOT)
+    except ValueError:
+        raise Problem("review-check: path must be inside the local repository without '..'")
+    if not rel.parts or ".." in rel.parts:
+        raise Problem("review-check: path must be inside the local repository without '..'")
+    current = ROOT
+    for index, component in enumerate(rel.parts):
+        current /= component
+        directory = index < len(rel.parts) - 1
+        try:
+            mode = current.lstat().st_mode
+        except FileNotFoundError:
+            raise Problem(f"review-check: sheet not found: {rel.as_posix()}")
+        except OSError:
+            raise Problem(f"review-check: cannot inspect local path {current.relative_to(ROOT).as_posix()}")
+        expected = stat.S_ISDIR if directory else stat.S_ISREG
+        if not expected(mode):
+            kind = "directory" if directory else "regular file"
+            raise Problem(f"review-check: unsafe local path {current.relative_to(ROOT).as_posix()}; "
+                          f"expected {kind} (no symlinks)")
+
+    try:
+        sheet = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise Problem(f"review-check: cannot read JSON from {rel.as_posix()}")
+    bad = structural_problems(sheet)
+    if bad:
+        raise Problem(bad)
+    digest = sheet.get("hash")
+    if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        raise Problem("review: hash must be a full lowercase SHA-256 digest")
+
+    # Presence/type only: False is a populated answer, and a populated note
+    # says nothing about evidence, identity, or a real independent review.
+    def has_text(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    unfilled = [key for key in ("reviewer", "date") if not has_text(sheet.get(key))]
+    answers = sheet.get("answers", {})
+    for key in QUESTIONS:
+        answer = answers.get(key, {})
+        if type(answer.get("ok")) is not bool:
+            unfilled.append(f"answers.{key}.ok")
+        if not has_text(answer.get("note")):
+            unfilled.append(f"answers.{key}.note")
+
+    matches = digest == expected_digest
+    return {"sheet": rel.as_posix(), "expected_digest": expected_digest, "sheet_digest": digest,
+            "digest_match": "matches" if matches else "mismatch", "unfilled_fields": unfilled,
+            "status": "ok" if matches else "error", "ok": matches,
+            "errors": [] if matches else ["review: sheet hash differs from expected digest"]}

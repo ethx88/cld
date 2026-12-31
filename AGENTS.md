@@ -18,9 +18,11 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
 
 - Chỉ khi được yêu cầu tạo phiếu mới, dùng `python3 -B pcal.py review sets/<id>.json --json` để nhận đường dẫn tương đối gốc repo của artifact và `review_sheet.path`/full digest/state blank. Lệnh dựng lại rồi ghi phiếu trống như review cũ, **có thể reset cả phiếu đã điền cùng digest**; đừng gọi lại chỉ để tìm đường dẫn hay xem kết quả. Không tự điền/duyệt/verdict/gói, người xem khác phải thực sự xem file. Exit 0 không chứng nhận đã duyệt/bán; lỗi có artifact/review_sheet null, không hứa hoàn tác.
 
+- Kiểm chỉ đọc phiếu cụ thể trước bàn giao: `python3 -B pcal.py review-check PHIEU.json --digest FULL_DIGEST --json`, lấy full digest từ kết quả review/build đã định, không reset phiếu để tìm đường dẫn. Exit 0 chỉ là cấu trúc và hash caller khớp; đọc `unfilled_fields` (phiếu trống vẫn có thể ok; false là đã điền chứ không phải đạt). Không coi danh sách rỗng là duyệt thật; không tự điền, không mở/render artifact, không lưu verdict/gói, review_checked false và approval/package_status not_checked. Người xem khác phải thực sự xem và chịu trách nhiệm nhận xét; giữ chốt verdict riêng. Lỗi hash/cấu trúc/file/đường dẫn có errors, không bỏ qua.
+  
 ## Ranh giới
 
-- `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.
+- `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng; dùng review-check cho phiếu cụ thể đã có. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.
 - Không tự ghi lựa chọn chủ dự án, tự xác nhận quyền ảnh hoặc bịa nghiên cứu/duyệt. Thiếu điều kiện thì chỉ gói nháp khi được yêu cầu, ghi rõ không bán. Không bỏ qua chốt bằng sửa chuẩn/phiếu, không đăng hoặc tải lên nhà in, không đặt in/chi tiền.
 - Thông số nhà in lấy từ `data/printers/` và `data/standards/`; không đoán thông số chưa xác minh. Xem `preview/contact.png`, `contact-guides.png` và ảnh in thật, không suy diễn chất lượng in vật lý.
 
