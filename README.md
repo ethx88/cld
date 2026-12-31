@@ -15,6 +15,7 @@ Cần Python 3 và Pillow. Không cần mạng hay tài khoản. Font (Inter, Fr
 
 ```sh
 python3 -B pcal.py catalog --json            # mẫu/khổ theo cấu hình cục bộ
+python3 -B pcal.py status sets/sample-2027.json --json # bằng chứng bản dựng đã lưu, chỉ đọc
 python3 -B pcal.py new ten-bo-lich              # file khởi đầu trong sets/
 python3 -B pcal.py check sets/sample-2027.json  # JSON sai ở đâu, còn thiếu gì trước khi bán
 python3 -B pcal.py build sets/sample-2027.json  # 26 PNG + contact sheet
@@ -41,13 +42,29 @@ Lệnh không cần file bộ lịch, không dựng/đóng gói hay gọi nhà i
 - Exit 0, `status: "ok"`, `ok: true`: có mẫu và mọi dòng đều hợp lệ **theo cấu hình cục bộ**. Exit 1, `status: "error"`, `ok: false`: có dòng bị chặn hoặc không có file mẫu; lỗi toàn catalog nằm trong `errors`, lỗi riêng nằm ở từng dòng. Lỗi ngoài dự kiến: `status: "internal_error"`, exit 1, `entries: null`, thông báo chung stdout và chẩn đoán stderr, không xuất kết quả dở dang. Sai cú pháp vẫn exit 2, usage ở stderr.
 - Không kiểm dự án, ảnh, quyền, phiếu duyệt, readiness hay gói. Sau khi chọn mẫu hợp lệ và viết bộ lịch, dùng `check ... --json` riêng; không suy diễn `valid` thành phép bán.
 
+### Bản dựng đã lưu cho agent (JSON, chỉ đọc)
+
+```sh
+python3 -B pcal.py status sets/sample-2027.json --json
+```
+
+Có thể dùng `--year` và `--start-month` để chọn thư mục bản dựng theo đúng giá trị hiệu lực. File bộ lịch được chỉ định phải nằm trong repo cục bộ, đường dẫn không có `..`; lệnh không duyệt tìm bộ lịch, không gọi loader kiểm đầy đủ, không mở ảnh nguồn/chuẩn/font, không dựng hoặc ghi file. Nó chỉ đọc JSON bộ lịch đã chỉ định, `build/<id>-<year>-<month>/latest`, manifest, các mặt khai trong manifest và hash phiếu `<set>.review.json`. Kiểm đường dẫn trực tiếp và từng thư mục cha dưới gốc repo, từ chối symlink/đường dẫn không thường trước khi mở; không bảo đảm trước thay đổi đường dẫn đồng thời.
+
+Một object ASCII schema_version 1, `command: "status"`, `scope: "historical_artifact"`:
+
+- `project`: id/year/start_month đã chọn. `artifact.state` là `matches_manifest`, `mismatch`, `invalid`, `missing` hoặc `not_checked`; có đường dẫn tương đối, full digest, số mặt khai và số mặt khớp hash, lỗi khi xác định được. `matches_manifest` chỉ nói tập tên trực tiếp và byte file khớp manifest lưu: không xác thực manifest, không đọc ảnh để kiểm DPI/bố cục hiện tại.
+- `metadata_match`: matches/mismatch/not_checked. Tính lại SHA-256 đúng công thức build từ danh sách hash mặt **khai trong manifest** và JSON bộ lịch hiệu lực (default/override như khi dựng). Đây không phải hash nguồn: ảnh có thể bị thay ngay cùng đường dẫn dù metadata và file in cũ vẫn khớp.
+- `review_hash.state`: matches/mismatch/missing/invalid/not_checked; chỉ so **full hash lưu trong phiếu** với digest lịch sử. Không kiểm người duyệt, câu trả lời, ngày, quyền ảnh hay kết luận. Phiếu thiếu hoặc không khớp là thông tin, không tự duyệt hoặc dựng.
+- Exit 0 (`status: "ok"`, `ok: true`) chỉ khi byte/tên khớp manifest, metadata khớp full digest và không có lỗi đọc/cấu trúc hash phiếu (thiếu hoặc khác hash phiếu vẫn phải xem riêng). Exit 1 khi bản dựng thiếu/lỗi, metadata không khớp, hash phiếu sai cấu trúc hoặc đường dẫn không an toàn; xem errors toàn lệnh và riêng artifact/review_hash. Lỗi ngoài dự kiến: internal_error, stdout chung, stderr chẩn đoán, không kết quả dở dang; sai cú pháp exit 2.
+- **`input_freshness: "not_checked"`, `approval: "not_checked"`, `package_status: "not_checked"` luôn cố định.** Không coi exit 0 hoặc hash phiếu khớp là đủ bán hay bản dựng hiện tại. Kiểm/dựng/duyệt mới và chốt gói thường vẫn như cũ.
+
 ### Kiểm cho agent (JSON, chỉ đọc)
 
 ```sh
 python3 -B pcal.py check sets/sample-2027.json --json
 ```
 
-Ngoài `catalog --json`, `check` hỗ trợ `--json`. Lệnh kiểm không dựng file, không sửa JSON/phiếu duyệt/gói đã có; `--year`/`--start-month` vẫn là giá trị cho lượt kiểm. Đọc **cả exit code và một object trên stdout** (schema_version là số nguyên `1`):
+Ngoài `catalog --json` và `status ... --json`, `check` hỗ trợ `--json`. Lệnh kiểm không dựng file, không sửa JSON/phiếu duyệt/gói đã có; `--year`/`--start-month` vẫn là giá trị cho lượt kiểm. Đọc **cả exit code và một object trên stdout** (schema_version là số nguyên `1`):
 
 - `status: "ok"`, `ok: true`, exit 0: kiểm cấu hình và bố cục đạt, **không đồng nghĩa đủ điều kiện bán**. `warnings` và `readiness_gaps` là hai danh sách thông báo gốc, có thể không rỗng; `errors` rỗng.
 - `status: "error"`, `ok: false`, exit 1: lỗi kiểm đã biết; `errors` chứa thông báo gốc. `status: "internal_error"`, exit 1: lỗi ngoài dự kiến, stdout chỉ có thông báo chung, xem stderr để chẩn đoán. Khi lỗi, `project`, `spec`, `warnings` và `readiness_gaps` là null (chưa có kết quả hoàn chỉnh, không coi là không có vấn đề).

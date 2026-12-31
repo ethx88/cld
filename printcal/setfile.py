@@ -344,6 +344,19 @@ def _check_set_shapes(data):
     _stop(bad)
 
 
+def effective_set(data, year=None, start_month=None):
+    """Exact effective set defaults used in the build digest; no validation or file reads."""
+    data = dict(data)
+    data["year"] = year if year is not None else data.get("year", 2027)
+    data["start_month"] = start_month if start_month is not None else data.get("start_month", 1)
+    data.setdefault("week_start", "sunday")
+    data.setdefault("holidays", ["us"])
+    data.setdefault("events", [])
+    data.setdefault("back", {})
+    data["theme"] = {**THEME, **data.get("theme", {})}
+    return data
+
+
 def load_set(path, year=None, start_month=None):
     path = Path(path)
     try:
@@ -357,14 +370,7 @@ def load_set(path, year=None, start_month=None):
     if bad:
         raise Problem(bad)
     _check_set_shapes(data)
-    data = dict(data)
-    data["year"] = year if year is not None else data.get("year", 2027)
-    data["start_month"] = start_month if start_month is not None else data.get("start_month", 1)
-    data.setdefault("week_start", "sunday")
-    data.setdefault("holidays", ["us"])
-    data.setdefault("events", [])
-    data.setdefault("back", {})
-    data["theme"] = {**THEME, **data.get("theme", {})}
+    data = effective_set(data, year, start_month)
     if not ID.match(data["id"]):
         bad.append("id: lowercase letters, digits and '-' only")
     if not (isinstance(data["year"], int) and 1900 <= data["year"] <= 2200):

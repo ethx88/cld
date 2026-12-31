@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Print-on-demand calendar files: catalog, new, check, build, review, verdict, package."""
+"""Print-on-demand calendar files: catalog, status, new, check, build, review, verdict, package."""
 import argparse
 import json
 import sys
 import traceback
 from pathlib import Path
 
-from printcal import ROOT, Problem, build, package, review, setfile
+from printcal import ROOT, Problem, build, package, review, setfile, status
 
 STARTER_PALETTE = {"placeholder": "hills"}
 
@@ -72,11 +72,30 @@ def catalog_json():
     return 0 if report["ok"] else 1
 
 
+def status_json(args):
+    """Read historical local artifact evidence, never render or evaluate approval."""
+    report = status.empty_report()
+    try:
+        report = status.inspect(args.file, args.year, args.start_month)
+    except Problem as problem:
+        report["errors"] = problem.items
+    except Exception:
+        report.update(status="internal_error", errors=["Unexpected status failure; see stderr."])
+        traceback.print_exc(file=sys.stderr)
+    print(json.dumps(report, ensure_ascii=True))
+    return 0 if report["ok"] else 1
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pcal.py", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("catalog", help="discover local printer templates and sizes").add_argument(
         "--json", action="store_true", required=True, help="emit one versioned JSON catalog")
+    p = sub.add_parser("status", help="inspect historical local artifact evidence without building")
+    p.add_argument("file", type=Path)
+    p.add_argument("--year", type=int)
+    p.add_argument("--start-month", type=int)
+    p.add_argument("--json", action="store_true", required=True, help="emit one versioned JSON status report")
     sub.add_parser("new").add_argument("id")
     for command in ("check", "build", "review", "verdict", "package"):
         p = sub.add_parser(command)
@@ -92,6 +111,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "catalog":
         return catalog_json()
+    if args.command == "status":
+        return status_json(args)
     if args.command == "check" and args.json:
         return check_json(args)
     try:
