@@ -15,9 +15,16 @@
 - Nghiệm thu giữ nguyên 14 PNG 3075×1575, manifest/hash/contact sheet và gói nháp trước đó; metadata người mua thay đổi phải tạo hash mới dù file in giống nhau. Phiếu thử lỗi/stale/cùng người viết vẫn bị từ chối và lưu theo đúng quy tắc cũ; thiếu chọn ý tưởng/quyền ảnh vẫn chặn gói bán.
 - Tham khảo khái niệm staging trước khi commit từ [Git v2.51.0, lockfile.h](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/lockfile.h#L5-L32) ([GPLv2](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/COPYING)). Git khóa và rename file; CLD không áp dụng đảm bảo đó cho việc thay thư mục có nội dung. Không chép mã, không thêm dependency. Chưa giải quyết lỗi I/O trong gói, mất điện hoặc người ghi đồng thời.
 
+## 2026-12-31 — Giai đoạn 3: bảo toàn gói trước khi gói mới sẵn sàng
+
+- Nền: `d3464b0e0a4b396ee4a9725a4e381def7b4c1d54`. Đã tái hiện trên bản nháp Dreamship bàn tổng hợp: gói cũ có đủ 21 đường dẫn (kể cả thư mục), sau khi thay chú thích bìa rồi cố ý gây lỗi sao chép preview ngay sau khi upload đủ 14 file, gói cũ chỉ còn 16 đường dẫn của upload, mất preview/manifest/OPEN. Đây là lỗi thử có chủ đích, không phải sự cố dữ liệu thật.
+- Cải tiến: chuẩn bị gói mới trong thư mục tạm cùng thư mục cha, với thư mục gói bên trong có mode như trước. Sao chép upload, preview, manifest; đọc lại upload theo hash/chuẩn; ghi xong OPEN; sau đó mới thay đích. Lỗi trong các bước chuẩn bị giữ nguyên gói trước đó và dọn staging. Không đổi render, digest, phiếu duyệt, quyền ảnh, owner, trạng thái nháp hay nội dung hướng dẫn.
+- Nghiệm thu: cùng một lỗi sao chép phải giữ nguyên toàn bộ byte/mode/đường dẫn gói cũ, chạy lại rõ ràng mới tạo gói hợp lệ mới. Bìa đổi theo chú thích, 13 mặt còn lại đúng byte; phiếu cũ vẫn không hợp lệ cho hash mới, gói bán vẫn bị chặn, phiếu và bản ghi cũ được giữ. Kiểm nhỏ bổ sung lỗi copy/verify/OPEN, thay gói thành công và đích symlink/file không an toàn bị từ chối.
+- Học khái niệm staging trước commit từ [Git v2.51.0, lockfile.h](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/lockfile.h#L5-L32) ([GPLv2](https://github.com/git/git/blob/c44beea485f0f2feaf460e2ac87fdd5608d63cf0/COPYING)). Không sao chép mã hay thêm dependency; thao tác thay thư mục có nội dung không có cùng bảo đảm như rename file. Chưa xử lý lỗi tại bước xóa/rename cuối, mất điện hoặc ghi đồng thời; chưa in thử.
+
 ## Tiếp theo (chưa thực hiện)
 
-1. Kiểm riêng khi lỗi I/O lúc thay thư mục build/out: gói hợp lệ đã có phải được bảo toàn, xác minh bằng thư mục tổng hợp, giữ chốt hash/phiếu duyệt.
+1. Kiểm riêng lỗi tại bước công bố cuối của build/out (xóa/rename), sau khi đã chuẩn bị gói đầy đủ; chưa bảo đảm giao dịch khi mất điện hoặc nhiều người ghi đồng thời.
 2. Kiểm kiểu dữ liệu lồng và ngày của phiếu duyệt; lỗi cần chỉ đúng trường, không biến lời tự khai thành bằng chứng xác thực.
 3. Kiểm lịch nhuận/xuyên năm trên các khổ và ảnh contact sheet; xác minh lại chuẩn chỉ khi có nguồn hợp lệ, không tự bỏ `unverified`.
 4. Đo chi phí nén/đọc/resize trên cùng dữ liệu nếu cần tối ưu; giữ byte và hash khi có thể. Không suy diễn về tốc độ toàn hệ thống hay bản in.
