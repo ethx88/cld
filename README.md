@@ -333,6 +333,8 @@ Script không kiểm nội dung ảnh: phần quan trọng nằm dưới gáy ha
 
 Ảnh từ file có thể bỏ khóa `focus` để dùng crop ở giữa (mặc định renderer). Nếu khai, dùng đúng mảng hai số thật từ 0 đến 1, theo thứ tự ngang/dọc, ví dụ `"focus": [0.25, 0.75]`. Không dùng `null`, boolean, chuỗi, object, số không hữu hạn hoặc ngoài khoảng; lỗi tĩnh `cover.art.focus: two numbers 0..1` hoặc `months[N].art.focus: two numbers 0..1` (N là chỉ số từ 0) dừng ở loader trước mở ảnh/dựng. Giá trị hợp lệ và khóa bị bỏ giữ nguyên byte dữ liệu hiệu lực/hash, không tự ép kiểu/thêm mặc định. Quy tắc này chỉ cho ảnh file có cấu trúc hợp lệ; placeholder và chốt quyền ảnh không đổi.
 
+Trong object ảnh đúng dạng (chỉ một trong hai selector), `file` phải là chuỗi đường dẫn, không null/boolean/số/list/object; lỗi tĩnh `cover.art.file: path text` hoặc `months[N].art.file: path text` trước khi kiểm đường dẫn/mở ảnh. Vẫn kiểm focus độc lập nếu khai. Chuỗi đường dẫn hợp lệ/không tìm thấy giữ cách xử lý cũ, không trim/ép kiểu hay đổi quy tắc đường dẫn. `placeholder` phải là chuỗi tên trong danh sách cục bộ (hiện hills); cả giá trị list/object sai dùng lỗi lựa chọn đã có. Không tự xác nhận quyền ảnh hoặc biến placeholder thành ảnh bán được.
+
 `package` (không `--draft`) còn đòi: bằng chứng người mua, chủ dự án đã chọn, không còn ảnh giữ chỗ, mỗi ảnh có `rights`, ảnh đủ 250 dpi, năm in trên bìa khớp năm của lưới, và phiếu duyệt đạt cho đúng bản dựng. Phiếu hết hiệu lực khi đổi bất cứ thứ gì trong file bộ lịch (kể cả `research`, `rights`, `written_by`) hoặc trong file in.
 
 Kiểm năm chỉ đọc số 4 chữ số (và dạng `2027-28`) trong chữ bìa trước, bìa sau và chú thích; không đọc `'27`, chữ trong ảnh hay nhãn `events`.
