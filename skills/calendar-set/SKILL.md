@@ -19,6 +19,8 @@ Chạy từ thư mục gốc: `python3 -B pcal.py ...`. Nói với chủ dự á
 
 7. **Bàn giao upload sau.** Lưu receipt package exit 0 tin cậy và byte manifest nguyên gốc ngay sau lần gọi (không capture lại từ out đã đổi). Dùng helper Python `printcal.handoff.verify_upload(receipt, captured_manifest_bytes, root=ROOT)` theo [README](../../README.md) để kiểm đúng full digest/manifest/tập mặt in SHA-256, nhận tuple đường dẫn tuyệt đối. Nếu lỗi, dừng, không fallback latest hoặc tự package lại. Chỉ dùng ở workspace riêng không writer khác; không xác thực receipt, kiểm freshness/approval hay checksum preview/OPEN/ZIP (file đó cần checksum riêng). Không upload/đăng bán.
 
+   **Tên mặt và thứ tự:** tuple verify_upload là basename theo thứ tự từ điển, không ghép theo chỉ số hoặc tên tháng. Match đúng basename; thứ tự xem cục bộ lấy từ format/mảng pages[].position của template đã giữ ở bản dựng, không lấy thứ tự key manifest. Printify 1368 có 26 file nhưng 14 ô contact (12 cặp art/grid); đọc year/month ở grid/combined, mặt art nối theo slot với grid. Không đoán tháng từ label; đây không xác nhận mapping nhà in hay checksum contact, không phải phê duyệt.
+
 ## File JSON
 
 ```json
