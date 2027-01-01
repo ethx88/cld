@@ -265,6 +265,7 @@ def _safe_package_errors(items, spec):
         "research.evidence: need at least two different pages",
         "research.selection: the owner has not chosen this idea",
         "set: must be a JSON object",
+        "start_month: integer 1..12",
     }
     art_fields = ["cover.art", *(f"months[{i}].art" for i in range(12))]
     for field in art_fields:

@@ -22,7 +22,7 @@ Các ví dụ dưới đây là những lệnh riêng theo nhu cầu, **không c
 - Chỉ khi được phép đóng gói: `python3 -B pcal.py package sets/sample-2027.json` (bản để chủ dự án duyệt); hoặc `python3 -B pcal.py package sets/sample-2027.json --draft` (bản nháp ghi rõ không bán, nếu được yêu cầu riêng).
 - Kiểm thử code: `python3 -B -m unittest discover -s tests`.
 
-`--year 2028` và `--start-month 7` ghi đè giá trị hiệu lực của lần gọi, không sửa file JSON.
+`--year 2028` và `--start-month 7` ghi đè giá trị hiệu lực của lần gọi, không sửa file JSON. `start_month` hiệu lực phải là số nguyên JSON từ 1 đến 12 (ví dụ `7`, không phải `true`, `7.0` hoặc chuỗi `"7"`); nếu thiếu mặc định là 1. Override nguyên hợp lệ vẫn thay giá trị thô không hợp lệ. Lỗi `start_month: integer 1..12` dừng trước kiểm ảnh/bố cục, dựng, ghi phiếu hoặc đóng gói; không tự ép kiểu hay sửa dữ liệu đã lưu.
 
 ### Chọn lệnh theo mục đích (agent)
 

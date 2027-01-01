@@ -400,8 +400,10 @@ def load_set(path, year=None, start_month=None):
         bad.append("id: lowercase letters, digits and '-' only")
     if not (isinstance(data["year"], int) and 1900 <= data["year"] <= 2200):
         bad.append("year: integer 1900..2200")
-    if data["start_month"] not in range(1, 13):
-        bad.append("start_month: 1..12")
+    if type(data["start_month"]) is not int or not 1 <= data["start_month"] <= 12:
+        # The effective month must have the same integer type as status and
+        # handoff expect. Do not coerce JSON values or proceed to art checks.
+        raise Problem(bad + ["start_month: integer 1..12"])
     if data["week_start"] not in ("sunday", "monday"):
         bad.append("week_start: 'sunday' or 'monday'")
     # No setdefault: the build hash covers the set data, so sets without the option stay unchanged.
