@@ -50,6 +50,7 @@ Chạy từ thư mục gốc: `python3 -B pcal.py ...`. Nói với chủ dự á
 - Chữ in (tiêu đề, năm trong phụ đề) không tự đổi theo `--year`. Đổi năm thì sửa lại chữ; lịch vắt hai năm ghi cả hai (`2027-2028`), nếu không `package` từ chối.
 - Chưa có ảnh: `{"placeholder": "hills"}`. Ảnh giữ chỗ không bao giờ đóng gói bán được.
 - Đường dẫn `file` tính từ thư mục chứa file JSON.
+- Object ảnh khai đúng một selector: `file` là chuỗi đường dẫn (không null/boolean/số/list/object; lỗi `...art.file: path text`) hoặc `placeholder` là chuỗi tên cục bộ hợp lệ (lỗi lựa chọn cũ nếu sai kể cả list/object). Không tự trim/ép kiểu đường dẫn hay bỏ lỗi focus; giữ chốt thiếu ảnh/quyền ảnh, không gói placeholder để bán.
 
 ## Ảnh
 

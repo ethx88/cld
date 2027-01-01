@@ -335,10 +335,12 @@ def _art(where, value, base, bad):
     if not isinstance(value, dict) or set(value) - ART_KEYS or ("file" in value) == ("placeholder" in value):
         bad.append(f"{where}: give either {{\"placeholder\": NAME}} or {{\"file\": PATH, \"rights\": TEXT}}")
     elif "placeholder" in value:
-        if value["placeholder"] not in art.PLACEHOLDERS:
+        if not isinstance(value["placeholder"], str) or value["placeholder"] not in art.PLACEHOLDERS:
             bad.append(f"{where}.placeholder: one of {sorted(art.PLACEHOLDERS)}")
     else:
-        if not (base / value["file"]).is_file():
+        if not isinstance(value["file"], str):
+            bad.append(f"{where}.file: path text")
+        elif not (base / value["file"]).is_file():
             bad.append(f"{where}.file: {value['file']} not found next to the set file")
         # Only file-backed artwork consumes focus. Keep absence distinct from
         # null, and do not coerce values (including booleans or large integers).
