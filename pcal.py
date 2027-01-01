@@ -267,6 +267,9 @@ def _safe_package_errors(items, spec):
         "set: must be a JSON object",
         "start_month: integer 1..12",
         "id: lowercase letters, digits and '-' only",
+        "back: must be an object", "cover.title: text", "cover.subtitle: text",
+        "back.title: text", "back.note: text",
+        *(f"months[{i}].caption: text" for i in range(12)),
     }
     art_fields = ["cover.art", *(f"months[{i}].art" for i in range(12))]
     for field in art_fields:

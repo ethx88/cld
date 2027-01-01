@@ -449,4 +449,16 @@ def load_set(path, year=None, start_month=None):
     # non-blank text, but accepted labels must stay byte-for-byte unchanged.
     _stop([f"events[{i}].label: non-empty text" for i, event in enumerate(data["events"])
            if not _text(event["label"])])
+    # The glyph and printed-year checks consume strings. Keep all existing
+    # validation precedence, the required title gate and authored values.
+    text_bad = [f"cover.{key}: text" for key in ("title", "subtitle")
+                if not isinstance(data["cover"].get(key, ""), str)]
+    if isinstance(data["back"], dict):
+        text_bad += [f"back.{key}: text" for key in ("title", "note")
+                     if not isinstance(data["back"].get(key, ""), str)]
+    else:
+        text_bad.append("back: must be an object")
+    text_bad += [f"months[{i}].caption: text" for i, month in enumerate(data["months"])
+                 if not isinstance(month.get("caption", ""), str)]
+    _stop(text_bad)
     return data, template, spec, base
