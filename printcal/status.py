@@ -99,17 +99,21 @@ def _set_metadata(path, year, start_month):
     return path, data
 
 
-def _manifest(folder, prefix, project):
+def _manifest(folder, prefix, project, requested_digest=None):
     path = folder / "manifest.json"
     if not _safe(path):
-        raise Problem("artifact: latest build manifest is missing")
+        raise Problem("artifact: selected build manifest is missing" if requested_digest is not None
+                      else "artifact: latest build manifest is missing")
     manifest = _json(path)
     if not isinstance(manifest, dict):
         raise Problem("manifest: must be an object")
     digest = manifest.get("hash")
     if not _full_digest(digest):
         raise Problem("manifest.hash: must be a full lowercase SHA-256 digest")
-    if digest[:12] != prefix:
+    if requested_digest is not None:
+        if digest != requested_digest:
+            raise Problem("manifest.hash: does not match requested full digest")
+    elif digest[:12] != prefix:
         raise Problem("manifest.hash: does not match latest folder suffix")
     if any(type(manifest.get(key)) is not type(value) or manifest.get(key) != value
            for key, value in project.items()):
@@ -174,28 +178,38 @@ def _review_hash(path, digest):
     return result
 
 
-def inspect(path, year=None, start_month=None):
+def inspect(path, year=None, start_month=None, *, requested_digest=None):
     """Compare stored file bytes and declared digest to effective metadata, no full loader/render."""
+    if requested_digest is not None and not _full_digest(requested_digest):
+        raise Problem("status: --digest must be a full lowercase SHA-256 digest")
     path, data = _set_metadata(path, year, start_month)
     project = {key: data[key] for key in ("id", "year", "start_month")}
     result = empty_report()
     result["project"] = project
     artifact = result["artifact"]
     parent = ROOT / "build" / f"{project['id']}-{project['year']}-{project['start_month']:02d}"
-    latest = parent / "latest"
     try:
-        if not _safe(latest):
-            artifact.update(state="missing", errors=["artifact: no latest build pointer"])
-            return result
-        try:
-            prefix = latest.read_text(encoding="utf-8").strip()
-        except (OSError, ValueError):
-            raise Problem("artifact: cannot read latest build pointer")
-        if FOLDER_SUFFIX.fullmatch(prefix) is None:
-            raise Problem("artifact: latest must contain a 12-character lowercase hexadecimal folder suffix")
+        if requested_digest is None:
+            latest = parent / "latest"
+            if not _safe(latest):
+                artifact.update(state="missing", errors=["artifact: no latest build pointer"])
+                return result
+            try:
+                prefix = latest.read_text(encoding="utf-8").strip()
+            except (OSError, ValueError):
+                raise Problem("artifact: cannot read latest build pointer")
+            if FOLDER_SUFFIX.fullmatch(prefix) is None:
+                raise Problem("artifact: latest must contain a 12-character lowercase hexadecimal folder suffix")
+        else:
+            # The prefix only locates the caller's folder. Never read latest
+            # or search another folder; the manifest must match the full hash.
+            prefix = requested_digest[:12]
         folder = parent / prefix
         artifact["folder"] = folder.relative_to(ROOT).as_posix()
-        digest, hashes = _manifest(folder, prefix, project)
+        if requested_digest is not None and not _safe(folder, directory=True):
+            artifact.update(state="missing", errors=["artifact: selected build folder is missing"])
+            return result
+        digest, hashes = _manifest(folder, prefix, project, requested_digest)
     except Problem as problem:
         artifact.update(state="invalid", errors=problem.items)
         return result

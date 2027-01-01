@@ -389,7 +389,11 @@ def status_json(args):
     """Read historical local artifact evidence, never render or evaluate approval."""
     report = status.empty_report()
     try:
-        report = status.inspect(args.file, args.year, args.start_month)
+        requested_digest = getattr(args, "digest", None)
+        if requested_digest is None:
+            report = status.inspect(args.file, args.year, args.start_month)
+        else:
+            report = status.inspect(args.file, args.year, args.start_month, requested_digest=requested_digest)
     except Problem as problem:
         report["errors"] = problem.items
     except Exception:
@@ -428,6 +432,7 @@ def main(argv=None):
     p.add_argument("file", type=Path)
     p.add_argument("--year", type=int)
     p.add_argument("--start-month", type=int)
+    p.add_argument("--digest", help="select an exact retained full lowercase SHA-256 digest instead of latest")
     p.add_argument("--json", action="store_true", required=True, help="emit one versioned JSON status report")
     p = sub.add_parser("review-check", help="inspect a local submitted review sheet without judging it")
     p.add_argument("sheet", type=Path)
