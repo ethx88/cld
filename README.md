@@ -361,6 +361,8 @@ Chuẩn của từng mẫu nhà in được ghim riêng ở `data/standards/<nh�
 
 File bộ lịch chọn bằng `"printer"`, `"template"`, `"size"`. Thiếu `printer` là `printify`. `"provider"` là xưởng in bên trong Printify, chỉ dùng cho mẫu có khai `providers`.
 
+Giá trị `size` phải là chuỗi key chính xác của template cục bộ đã chọn từ `catalog --json`, ví dụ `"10x5"`, không phải `[10, 5]`, object kích thước, số, boolean hay null. Sau các chốt cấu hình printer/template, sai kiểu báo lỗi tĩnh `size: use an exact text key from the local catalog` trước chọn spec/kiểm provider/bố cục/ghi file. Sửa rõ key theo catalog, không tự trim/ép kiểu hay suy diễn kích thước. Các key chuỗi không tồn tại (kể cả khoảng trắng/sai hoa thường), thiếu trường, lỗi cấu hình cũ và giá trị hợp lệ giữ cách xử lý hiện có.
+
 Thêm khổ, mẫu hay nhà in chỉ cần dữ liệu (config và chuẩn), trừ khi bố cục mới thì phải thêm `role` hoặc `layout` trong `printcal/render.py`. Với Printify, nguồn SVG vùng an toàn: `https://printify.com/designer-api/api/v2/blueprints/<mẫu>/<nhà in>`, ảnh ở `https://images.printify.com/<svg id>`. Danh sách ngày lễ: `data/holidays/<tên>.json`.
 
 ## Vì sao không dùng GPU

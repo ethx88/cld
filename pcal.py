@@ -266,6 +266,7 @@ def _safe_package_errors(items, spec):
         "research.selection: the owner has not chosen this idea",
         "set: must be a JSON object",
         "start_month: integer 1..12",
+        "size: use an exact text key from the local catalog",
         "id: lowercase letters, digits and '-' only",
         "back: must be an object", "cover.title: text", "cover.subtitle: text",
         "back.title: text", "back.note: text",
