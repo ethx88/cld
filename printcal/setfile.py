@@ -404,7 +404,7 @@ def load_set(path, year=None, start_month=None):
         raise Problem(bad)
     _check_set_shapes(data)
     data = effective_set(data, year, start_month)
-    if not ID.match(data["id"]):
+    if not isinstance(data["id"], str) or ID.fullmatch(data["id"]) is None:
         bad.append("id: lowercase letters, digits and '-' only")
     if not (isinstance(data["year"], int) and 1900 <= data["year"] <= 2200):
         bad.append("year: integer 1900..2200")
