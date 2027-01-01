@@ -327,6 +327,8 @@ DPI của **file in đã dựng** phải đúng trên cả trục ngang (X) và 
 
 Script không kiểm nội dung ảnh: phần quan trọng nằm dưới gáy hay lỗ treo, bản quyền, gu. Đó là việc của người xem.
 
+Ảnh từ file có thể bỏ khóa `focus` để dùng crop ở giữa (mặc định renderer). Nếu khai, dùng đúng mảng hai số thật từ 0 đến 1, theo thứ tự ngang/dọc, ví dụ `"focus": [0.25, 0.75]`. Không dùng `null`, boolean, chuỗi, object, số không hữu hạn hoặc ngoài khoảng; lỗi tĩnh `cover.art.focus: two numbers 0..1` hoặc `months[N].art.focus: two numbers 0..1` (N là chỉ số từ 0) dừng ở loader trước mở ảnh/dựng. Giá trị hợp lệ và khóa bị bỏ giữ nguyên byte dữ liệu hiệu lực/hash, không tự ép kiểu/thêm mặc định. Quy tắc này chỉ cho ảnh file có cấu trúc hợp lệ; placeholder và chốt quyền ảnh không đổi.
+
 `package` (không `--draft`) còn đòi: bằng chứng người mua, chủ dự án đã chọn, không còn ảnh giữ chỗ, mỗi ảnh có `rights`, ảnh đủ 250 dpi, năm in trên bìa khớp năm của lưới, và phiếu duyệt đạt cho đúng bản dựng. Phiếu hết hiệu lực khi đổi bất cứ thứ gì trong file bộ lịch (kể cả `research`, `rights`, `written_by`) hoặc trong file in.
 
 Kiểm năm chỉ đọc số 4 chữ số (và dạng `2027-28`) trong chữ bìa trước, bìa sau và chú thích; không đọc `'27`, chữ trong ảnh hay nhãn `events`.

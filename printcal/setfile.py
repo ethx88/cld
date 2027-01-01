@@ -340,6 +340,14 @@ def _art(where, value, base, bad):
     else:
         if not (base / value["file"]).is_file():
             bad.append(f"{where}.file: {value['file']} not found next to the set file")
+        # Only file-backed artwork consumes focus. Keep absence distinct from
+        # null, and do not coerce values (including booleans or large integers).
+        if "focus" in value:
+            focus = value["focus"]
+            if not (isinstance(focus, list) and len(focus) == 2
+                    and all(type(v) in (int, float) and 0 <= v <= 1 for v in focus)):
+                bad.append(f"{where}.focus: two numbers 0..1")
+        return
     focus = value.get("focus") if isinstance(value, dict) else None
     if focus is not None and not (len(focus) == 2 and all(0 <= v <= 1 for v in focus)):
         bad.append(f"{where}.focus: two numbers 0..1")
