@@ -64,7 +64,13 @@ Chỉ tạo/reset khi được phép: review có thể reset phiếu đã điề
 python3 -B pcal.py status sets/dreamship-desk-2027.json --year 2028 --start-month 7 --json
 ```
 
-Đặt hai biến shell `SHEET_PATH` (đường dẫn phiếu cụ thể từ receipt đã giữ, hoặc file người xem đã điền được chỉ định) và `FULL_DIGEST` (đủ 64 ký tự hex thường từ artifact/review_sheet cùng bàn giao đã lưu; hai digest trong receipt review thành công khớp nhau) trước ví dụ chỉ đọc sau. Không dùng digest từ latest hay tiền tố. Review-check không nhận override năm/tháng, chỉ so phiếu với digest caller và báo cấu trúc/trường chưa điền; không thay người xem hay verdict:
+Đặt hai biến shell `SHEET_PATH` (đường dẫn phiếu cụ thể từ receipt đã giữ, hoặc file người xem đã điền được chỉ định) và `FULL_DIGEST` (đủ 64 ký tự hex thường từ artifact/review_sheet cùng bàn giao đã lưu; hai digest trong receipt review thành công khớp nhau). Không dùng digest từ latest hay tiền tố. Nếu cần kiểm đúng bản dựng lịch sử đã lưu thay vì con trỏ latest có thể đã đổi, dùng cùng kỳ hiệu lực và digest đầy đủ:
+
+```sh
+python3 -B pcal.py status sets/dreamship-desk-2027.json --year 2028 --start-month 7 --digest "$FULL_DIGEST" --json
+```
+
+Lệnh chỉ đọc bản được chỉ định, không tìm bản khác hoặc dựng lại nếu thiếu/lỗi. Vẫn so metadata bộ hiện tại và hash phiếu hiện tại ở đường dẫn SET, không phải freshness/approval. Review-check không nhận override năm/tháng, chỉ so phiếu với digest caller và báo cấu trúc/trường chưa điền; không thay người xem hay verdict:
 
 ```sh
 python3 -B pcal.py review-check "$SHEET_PATH" --digest "$FULL_DIGEST" --json
@@ -121,7 +127,7 @@ Exit 0: đúng một object JSON bộ lịch (một dòng ASCII + LF) ở stdout
 python3 -B pcal.py status sets/sample-2027.json --json
 ```
 
-Có thể dùng `--year` và `--start-month` để chọn thư mục bản dựng theo đúng giá trị hiệu lực. File bộ lịch được chỉ định phải nằm trong repo cục bộ, đường dẫn không có `..`; lệnh không duyệt tìm bộ lịch, không gọi loader kiểm đầy đủ, không mở ảnh nguồn/chuẩn/font, không dựng hoặc ghi file. Nó chỉ đọc JSON bộ lịch đã chỉ định, `build/<id>-<year>-<month>/latest`, manifest, các mặt khai trong manifest và hash phiếu `<set>.review.json`. Kiểm đường dẫn trực tiếp và từng thư mục cha dưới gốc repo, từ chối symlink/đường dẫn không thường trước khi mở; không bảo đảm trước thay đổi đường dẫn đồng thời.
+Có thể dùng `--year` và `--start-month` để chọn thư mục bản dựng theo đúng giá trị hiệu lực. File bộ lịch được chỉ định phải nằm trong repo cục bộ, đường dẫn không có `..`; lệnh không duyệt tìm bộ lịch, không gọi loader kiểm đầy đủ, không mở ảnh nguồn/chuẩn/font, không dựng hoặc ghi file. Mặc định vẫn đọc JSON bộ lịch đã chỉ định, `build/<id>-<year>-<month>/latest`, manifest, các mặt khai trong manifest và hash phiếu `<set>.review.json`. Nếu thêm `--digest FULL_DIGEST`, dùng full SHA-256 đã lưu từ receipt đúng kỳ (64 ký tự hex thường, không tiền tố/trim); không đọc latest hoặc tìm bản khác. Chỉ chọn thư mục 12 ký tự đầu trong đúng khóa kỳ, rồi đối chiếu toàn bộ hash manifest với digest caller trước đọc các mặt/phiếu. Thiếu thư mục, đường dẫn không an toàn, thiếu manifest hoặc hash đầy đủ khác thì lỗi, không fallback. Kiểm đường dẫn trực tiếp và từng thư mục cha dưới gốc repo, từ chối symlink/đường dẫn không thường trước khi mở; không bảo đảm trước thay đổi đường dẫn đồng thời. Schema 1 và trạng thái hiện có giữ nguyên; nếu dữ liệu hoặc phiếu hiện tại đã đổi thì metadata_match/review_hash có thể khác dù artifact cũ vẫn nguyên.
 
 Một object ASCII schema_version 1, `command: "status"`, `scope: "historical_artifact"`:
 
