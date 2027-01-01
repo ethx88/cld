@@ -266,6 +266,7 @@ def _safe_package_errors(items, spec):
         "research.selection: the owner has not chosen this idea",
         "set: must be a JSON object",
         "start_month: integer 1..12",
+        "id: lowercase letters, digits and '-' only",
     }
     art_fields = ["cover.art", *(f"months[{i}].art" for i in range(12))]
     for field in art_fields:
@@ -485,7 +486,7 @@ def main(argv=None):
             if any(value is not None for value in (*selectors, args.provider)):
                 new_parser.error("--printer, --template, --size and --provider require --stdout")
             path = ROOT / "sets" / f"{args.id}.json"
-            if not setfile.ID.match(args.id) or path.exists():
+            if setfile.ID.fullmatch(args.id) is None or path.exists():
                 raise Problem("new: need an unused id of lowercase letters, digits and '-'")
             path.write_text(json.dumps(starter(args.id), indent=1))
             print(path)
