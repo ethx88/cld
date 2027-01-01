@@ -271,6 +271,7 @@ def _safe_package_errors(items, spec):
     for field in art_fields:
         fixed.add(f"{field}: placeholder art")
         fixed.add(f"{field}.rights: say who made the picture and why it may be sold")
+        fixed.add(f"{field}.focus: two numbers 0..1")
     # A source-DPI warning may name one of the selected template's validated
     # page IDs. Keep the ID and the rule, never an arbitrary finding string.
     pages = spec.get("pages", []) if isinstance(spec, dict) else []
