@@ -168,6 +168,41 @@ Chỉ chạy khi được phép **đóng gói thực sự**. Vẫn đúng hành 
 - Exit 1 / status error: errors gồm nhãn chốt cục bộ cố định nhận diện được (owner, quyền ảnh, placeholder, review/static rule, ID trang với cảnh báo DPI nguồn, v.v.); bỏ nội dung note/reviewer, giá trị ngày sai và lỗi động không nhận diện dùng nhãn chung. Không chuyển Problem/đường dẫn lỗi thô vào machine streams. Lỗi ngoài dự kiến internal_error có thông báo chung stdout và tên bước cố định stderr, không exception/traceback/nội dung phiếu. Với lỗi, project/package/warnings/readiness_gaps null, review_checked false vì không có report hoàn chỉnh, package_status not_completed. Sai cú pháp exit 2 không JSON.
 - **Không suy diễn rollback hoặc gói mới từ file có sẵn.** Cùng id/năm/tháng, một lần đóng gói B thất bại có thể đã dựng B và cập nhật build/latest trong khi out vẫn là gói A nguyên vẹn. Kiểm exit và receipt của chính lần gọi; nếu package null, không chuyển giao A hoặc B như gói mới, không tự chạy lại. Package mặc định human và các thao tác/chốt cũ giữ nguyên, kể cả lỗi cũ có nội dung note.
 
+#### Bàn giao file upload theo receipt đã lưu (chỉ đọc, không gọi package lại)
+
+Thư mục `out/<id>-<năm>-<tháng>` (và biến thể `-draft`) có thể được thay thế bởi lần package thành công sau. Receipt A vẫn là kết quả thật của lần A, nhưng cùng đường dẫn có thể đã chứa B. Nếu bàn giao chậm, giữ **receipt thành công đã parse và byte nguyên gốc của manifest** ngay sau lần gọi A, trước khi một tác vụ khác ghi vào cùng workspace. Chỉ capture manifest từ đường dẫn của receipt tin cậy của chính lần gọi exit 0, không từ input lạ, không lấy manifest mới để thay bản đã giữ.
+
+Ví dụ cho agent dùng Python từ gốc repo; hai phần là hai thời điểm, không chạy lại package:
+
+```python
+import json
+from pathlib import Path
+from printcal import ROOT, Problem
+from printcal.handoff import verify_upload
+
+# Ngay khi lần package --json được phép kết thúc với exit 0:
+# saved_stdout là stdout của CHÍNH lần gọi đó.
+receipt = json.loads(saved_stdout)
+if receipt.get("ok") is not True or receipt.get("status") != "ok":
+    raise Problem("No complete package receipt")
+captured = (ROOT / receipt["package"]["manifest"]).read_bytes()
+# Giữ receipt và captured nguyên vẹn trong ngữ cảnh/ổ lưu tin cậy riêng,
+# không ghi đè chúng theo out hoặc build/latest.
+
+# Khi cần bàn giao các file in sau đó, trong cùng workspace không có writer khác:
+try:
+    faces = verify_upload(receipt, captured, root=ROOT)
+except Problem:
+    # Dừng bàn giao; báo mismatch, không lấy latest/đường dẫn cũ hay tự package lại.
+    raise
+# faces là tuple Path tuyệt đối của đúng các mặt upload, theo thứ tự tên.
+# Chỉ sử dụng trong cùng workspace không có writer khác; không tự upload/đăng bán.
+```
+
+Helper kiểm schema 1 package thành công, khóa id/năm/tháng/mode và đường dẫn chuẩn tương đối, full digest/các trường project/số lượng, byte manifest hiện tại bằng **bản capture đã giữ**, tập tên file upload bằng đúng khai báo và SHA-256 từng file. Tên file chỉ là basename PNG/JPG hợp lệ; thiếu/thừa, hash/manifest sai, symlink hay file không regular đều dừng. Root là workspace tuyệt đối thông thường do caller tin cậy chọn, không phải từ receipt; helper chỉ đi theo đường dẫn cố định, không đọc set/art/review/latest, không dựng, ghi hay tìm gói thay thế. Không có CLI mới.
+
+Đây là kiểm định danh mặt in, không phải kiểm độ mới nguồn, tính xác thực receipt/manifest, quyền ảnh, phê duyệt, điều kiện bán hay bảo đảm khi nhiều writer cùng thay file (không chống race/TOCTOU). Digest build bao gồm dữ liệu bộ lịch và hash các mặt in, **không** là checksum cả gói, preview, OPEN hoặc ZIP. Nếu cần giao preview/OPEN/ZIP, capture và kiểm checksum riêng của chính file đó. Draft vẫn không bán; normal vẫn cần owner quyết định.
+
 Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).
 
 Sau `review`, điền trực tiếp phiếu `review-blank.json` tại đường dẫn được in rồi dùng chính đường dẫn đó cho `verdict`. Khi dựng lại đúng hash đầy đủ, script giữ nguyên file phiếu đã điền; bản dựng hash khác không nhận phiếu cũ. Gọi lại `review` là yêu cầu tạo phiếu trống mới, vì vậy giữ một bản sao nếu muốn làm lại phiếu mà không mất bản đã điền.

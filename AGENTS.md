@@ -24,6 +24,8 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
 
 - Chỉ khi được phép đóng gói thực sự, dùng `python3 -B pcal.py package sets/<id>.json --json` (hoặc thêm `--draft` nếu được yêu cầu bản nháp rõ ràng). Đây là hành động ghi/dựng như package cũ, không phải check. Chỉ dùng package paths/digest đúng khi exit 0 và receipt package có dữ liệu của lần gọi. Normal chỉ ready_for_owner_approval, chưa duyệt/đăng; draft_not_for_sale, review_checked false. Khi exit 1/package null, build/latest có thể đã đổi mà out còn gói cũ; không gửi nhầm gói, không tự retry/fallback/draft. Xem errors nhãn chốt an toàn, không note/reviewer/exception thô, errors không cho phép bỏ chốt owner/quyền ảnh/duyệt thật. Approval not_checked, không upload/đặt in.
 
+- Nếu giữ kết quả package để bàn giao sau, lưu receipt exit 0 tin cậy của lần gọi và **byte manifest nguyên gốc ngay lúc đó**, trước writer khác. `out` cùng khóa có thể đã là bản mới. Dùng `printcal.handoff.verify_upload(receipt, captured_manifest_bytes, root=ROOT)` như ví dụ [README](README.md): nhận đúng các Path mặt in nếu manifest và full digest/tập file/hash khớp, lỗi thì dừng (không fallback/latest/repackage). Chỉ áp dụng trong workspace riêng không writer khác, không kiểm preview/OPEN/ZIP, freshness, authenticity hoặc approval; nếu cần giao các file đó, lưu và kiểm checksum riêng.
+
 ## Ranh giới
 
 - `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng; dùng review-check cho phiếu cụ thể đã có. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.
