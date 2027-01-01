@@ -445,4 +445,8 @@ def load_set(path, year=None, start_month=None):
         check_provider(template, printer, str(data["template"]), data["size"], provider)
     dates.load_holidays(data["holidays"])
     dates.event_map(data["events"], [data["year"], data["year"] + 1])
+    # Keep existing date/shape diagnostics first. The renderer requires
+    # non-blank text, but accepted labels must stay byte-for-byte unchanged.
+    _stop([f"events[{i}].label: non-empty text" for i, event in enumerate(data["events"])
+           if not _text(event["label"])])
     return data, template, spec, base

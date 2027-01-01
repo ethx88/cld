@@ -163,6 +163,8 @@ Khi đổi năm/tháng bắt đầu, ngày một lần có thể không còn ô 
 
 Kiểm đầu vào JSON: bộ lịch phải là object; `cover`, `theme` (nếu khai) và từng phần tử trong `months`/`events` phải là object, `months` là mảng. Lỗi hình dạng ở các trường này báo `errors` theo đường dẫn trường (ví dụ `months[0]: must be an object`, `events: must be an array`) thay vì traceback nội bộ. Dùng mảng cho `events` (không có sự kiện thì `[]`); giá trị rỗng `{}` và `""` trước đây vẫn được chấp nhận và giữ nguyên để không đổi dữ liệu gắn hash. Đây không phải schema toàn diện cho mọi trường; lỗi ngoài dự kiến thực sự vẫn là `internal_error`.
 
+Một mục sự kiện phải có ngày hợp lệ và `label` là chuỗi có nội dung, không phải boolean/số/list/object hay chỉ khoảng trắng. Sau các lỗi ngày/cấu trúc hiện có, nhãn sai được báo bằng `events[N].label: non-empty text` (N từ 0); lỗi thiếu/rỗng trước đây vẫn dùng nhãn lỗi ngày và label cũ. Không tự trim/ép kiểu nhãn hợp lệ (kể cả khoảng trắng ngoài, Unicode, trùng lặp, thứ tự); không đổi quy tắc MM-DD/YYYY-MM-DD, Feb 29 hoặc phạm vi ngày. Trước đây nhãn chỉ khoảng trắng có thể đổi màu số ngày mà không vẽ chữ; không có quy ước nhãn như vậy trong tài liệu hiện tại. Nếu đã dùng cách đánh dấu ngày không chữ, xem lại theo brief và sửa rõ, không tự thêm chữ hay đổi artifact/hash đã lưu.
+
 ### Kết quả bản dựng cho agent (JSON, có ghi file)
 
 ```sh
