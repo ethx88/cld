@@ -29,6 +29,8 @@ Khổ, số file, giá, nhà in: đọc `printify-catalog.md` cạnh file này; 
 9. **Ghi nhận và đóng gói.** Chỉ khi được yêu cầu ghi verdict từ phiếu thật của người xem khác, dùng verdict đúng cùng năm/tháng đã chọn; kết quả đạt chốt cục bộ chưa phải quyết định của chủ dự án. Khi được phép package không `--draft`, giữ các chốt readiness/phiếu/quyền/owner và lượt dựng hiện có; gói nháp chỉ theo yêu cầu riêng. Bị từ chối thì báo lý do, không sửa code/dữ liệu để lách, không dùng out cũ hay tự gọi lại. Gói ở `out/<ten>-<nam>-<thang>/` (`upload/`, `preview/`, `manifest.json`, `OPEN.txt`), lấy receipt thực trả từ lần thành công.
 10. **Kiểm gói** rồi báo chủ dự án: đếm file và đo pixel trong `upload/`, đường dẫn, điểm chưa chắc. Nếu bàn giao muộn, lưu receipt thành công và manifest byte ngay từ lần gọi, dùng `verify_upload` như README để kiểm đúng mặt in đã khai; không fallback, tự package lại hoặc suy diễn approval/freshness.
 
+   **Đối chiếu mặt in:** match theo basename, tuple verify_upload thứ tự từ điển, không ghép theo chỉ số hoặc tên tháng. Giữ mảng pages[].position/format của template cục bộ đúng bản dựng để lập thứ tự xem; object manifest không phải thứ tự. Printify 1368 có 26 file nhưng 14 ô contact; cặp art/grid theo slot, year/month ở grid hoặc mặt month kết hợp, art riêng nối với grid cùng slot. Không suy diễn ngày từ label, không xác nhận mapping nhà in, không coi contact hay receipt là approval.
+
 ## Không làm khi chủ dự án chưa duyệt
 Đăng Printify/Dreamship/Etsy, đặt in, tạo tài khoản hay token, chi tiền, push.
 

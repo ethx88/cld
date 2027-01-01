@@ -28,6 +28,8 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
 
 - Nếu giữ kết quả package để bàn giao sau, lưu receipt exit 0 tin cậy của lần gọi và **byte manifest nguyên gốc ngay lúc đó**, trước writer khác. `out` cùng khóa có thể đã là bản mới. Dùng `printcal.handoff.verify_upload(receipt, captured_manifest_bytes, root=ROOT)` như ví dụ [README](README.md): nhận đúng các Path mặt in nếu manifest và full digest/tập file/hash khớp, lỗi thì dừng (không fallback/latest/repackage). Chỉ áp dụng trong workspace riêng không writer khác, không kiểm preview/OPEN/ZIP, freshness, authenticity hoặc approval; nếu cần giao các file đó, lưu và kiểm checksum riêng.
 
+- Khi bàn giao mặt in, `verify_upload` trả basename theo thứ tự từ điển, không ghép theo chỉ số hoặc tên tháng. Match đúng basename với mặt in có tên tương ứng; nếu cần thứ tự xem, dùng format và mảng pages[].position của template cục bộ đã giữ từ đúng bản dựng (không infer order từ manifest object/receipt). Ví dụ Printify 1368 có 26 file nhưng 14 ô contact do cặp art/grid; lấy year/month ở grid/combined trong manifest, liên hệ art theo slot, không đoán tháng từ tên. Giữ full digest và checksum riêng cho preview; chỉ xác nhận định danh, không suy diễn approval hoặc mapping nhà in.
+
 ## Ranh giới
 
 - `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng; dùng review-check cho phiếu cụ thể đã có. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.

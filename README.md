@@ -263,11 +263,34 @@ try:
 except Problem:
     # Dừng bàn giao; báo mismatch, không lấy latest/đường dẫn cũ hay tự package lại.
     raise
-# faces là tuple Path tuyệt đối của đúng các mặt upload, theo thứ tự tên.
+# faces là tuple Path tuyệt đối của mặt upload đã kiểm, thứ tự từ điển theo basename.
 # Chỉ sử dụng trong cùng workspace không có writer khác; không tự upload/đăng bán.
 ```
 
 Helper kiểm schema 1 package thành công, khóa id/năm/tháng/mode và đường dẫn chuẩn tương đối, full digest/các trường project/số lượng, byte manifest hiện tại bằng **bản capture đã giữ**, tập tên file upload bằng đúng khai báo và SHA-256 từng file. Tên file chỉ là basename PNG/JPG hợp lệ; thiếu/thừa, hash/manifest sai, symlink hay file không regular đều dừng. Root là workspace tuyệt đối thông thường do caller tin cậy chọn, không phải từ receipt; helper chỉ đi theo đường dẫn cố định, không đọc set/art/review/latest, không dựng, ghi hay tìm gói thay thế. Không có CLI mới.
+
+#### Ghép mặt in theo tên, không theo thứ tự hoặc tên tháng
+
+`verify_upload` trả tập mặt đã kiểm theo **thứ tự từ điển của basename**, không phải thứ tự mặt in của template hay tháng hiển thị. Theo quy ước OPEN cục bộ, ghép đúng basename với tên mặt in; **không ghép theo chỉ số** (ví dụ zip tuple với danh sách slot) hoặc suy diễn tháng từ tên file.
+
+Nếu cần trình bày theo thứ tự xem của template cục bộ, giữ `captured_spec` (format và mảng pages[].position) của **đúng cấu hình đã dùng lúc dựng**, từ nguồn tin cậy trong cùng workspace; helper/receipt không xác thực thứ tự spec đó. Không lấy spec mới thay bản đã giữ. Dùng phép ghép tên này; thiếu, thừa, trùng hoặc không rõ spec gốc thì dừng việc suy ra thứ tự, không đoán:
+
+```python
+by_name = {path.name: path for path in faces}
+expected_names = [entry["position"] + "." + captured_spec["format"]
+                  for entry in captured_spec["pages"]]
+if (len(by_name) != len(faces) or len(expected_names) != len(set(expected_names))
+        or set(expected_names) != set(by_name)):
+    raise Problem("Captured template and verified face names differ")
+ordered_for_local_preview = tuple(by_name[name] for name in expected_names)
+```
+
+`ordered_for_local_preview` chỉ là danh sách trình bày theo mảng template đã giữ, không xác nhận mapping nhà in trực tiếp, không mở hay kiểm ảnh contact. Kết quả này không đổi tuple `faces` hoặc hash đã kiểm. Hai ví dụ từ cấu hình/source cục bộ (không phải ảnh render hay gói in mới):
+
+- **Dreamship desk 10×5:** cấu hình bắt đầu cover_10, pg1_10, pg2_10; basename từ điển bắt đầu back_10.png, cover_10.png, pg10_10.png. Ghép theo chỉ số lệch **14/14**; 14 file mặt in, 14 ô contact.
+- **Printify 1368 11×8.5:** cấu hình bắt đầu front_cover, january, january_grid; basename từ điển bắt đầu april.png, april_grid.png, august.png. Ghép theo chỉ số lệch **26/26**. Có **26 file** mặt in nhưng 14 ô contact vì 12 cặp art/grid theo slot và 2 bìa đơn; đếm ô xem thử không phải đếm file in.
+
+Tên slot là định danh vị trí, không nhất thiết là tháng hiển thị. Theo quy tắc slot cục bộ, kỳ bắt đầu tháng 7/2028 có `january + january_grid` tương ứng **2028-07**, `july + july_grid` tương ứng **2029-01**, `december + december_grid` tương ứng **2029-06** (Dreamship lần lượt pg1_10, pg7_10, pg12_10). Trong manifest.pages của bản dựng, đọc year/month của mặt grid hoặc mặt month kết hợp; mặt art riêng không có year/month, đối chiếu slot trong captured_spec với grid đồng hành. Không lấy thứ tự từ key của các object manifest.pages/manifest.files, và không suy ra ngày thật từ label contact. Dùng số file/hash khai trong manifest, nhóm từ template và metadata tháng đúng bản dựng; nếu giao chính ảnh contact/OPEN/ZIP, vẫn cần checksum riêng. Đây là minh họa source và fixture, không suy diễn approval, render vật lý hay mapping nhà in hiện hành.
 
 Đây là kiểm định danh mặt in, không phải kiểm độ mới nguồn, tính xác thực receipt/manifest, quyền ảnh, phê duyệt, điều kiện bán hay bảo đảm khi nhiều writer cùng thay file (không chống race/TOCTOU). Digest build bao gồm dữ liệu bộ lịch và hash các mặt in, **không** là checksum cả gói, preview, OPEN hoặc ZIP. Nếu cần giao preview/OPEN/ZIP, capture và kiểm checksum riêng của chính file đó. Draft vẫn không bán; normal vẫn cần owner quyết định.
 
