@@ -117,6 +117,12 @@
 - Học cách phân biệt returncode/stdout/stderr cùng lần gọi từ [CPython v3.12.12, CompletedProcess/run](https://github.com/python/cpython/blob/4a5632fbf9bf59477c540e3f53fa7cdbeea3e3f5/Lib/subprocess.py#L470-L520) ([PSF License v2](https://github.com/python/cpython/blob/4a5632fbf9bf59477c540e3f53fa7cdbeea3e3f5/LICENSE)); xử lý receipt hiện tại chứ không dò file cũ. Không chép mã/chạy upstream hoặc thêm dependency.
 - Hướng agent tiếp theo: chỉ thêm tiện ích có bằng chứng, tách khám phá/kiểm, ghi gói, chủ dự án quyết định và thao tác thực ngoài repo.
 
+## 2027-01-01 — Giai đoạn 16: kiểm upload bàn giao muộn
+
+- Nền #15 `a1787df2e9c7ba09fbf275d644cece1cf5f3bfa9`: receipt A và B thật từ hai lần package QA thành công cùng khóa, cùng path nhưng full digest khác. Snapshot thật qua stale/negative/malformed/copy-fault B giữ A đầy đủ dù build/latest B; thành công B thay A. Kiểm path tồn tại riêng không chứng minh đúng A. Đây là giới hạn định danh khi bàn giao muộn, không phải khẳng định bug renderer/package hoặc sự cố khách thật.
+- Helper Python `printcal.handoff.verify_upload(receipt, captured_manifest_bytes, *, root=ROOT)`: không CLI mới, không sửa package/review/status/check. Receipt thành công schema 1, mode/khóa/đường dẫn chuẩn/full digest/count/project và manifest byte đã giữ; đối chiếu chính xác tập tên/file SHA-256, lstat từng thành phần/direct face, lỗi tĩnh và dừng, không mở path lạ/symlink/FIFO hoặc dùng latest. Trả tuple Path mặt in theo tên. Chỉ capture ngay từ lần gọi tin cậy và dùng trong workspace đơn writer; không hứa chống race, xác thực, độ mới, approval hay checksum preview/OPEN/ZIP.
+- Prereg replay 28 layout cô lập từ ba gói thật A/B/draft tổng hợp đã lưu, bản failed-B dựng lại layout từ A + latest B được pin chứ không rerender. 5 control khớp gồm A nguyên, A sau B lỗi, B, draft và preview/OPEN ngoài phạm vi; 23 âm gồm A sau B thành công, receipt/capture sai, file thiếu/thừa/sửa và path unsafe. Giữ raw path-only A-after-B âm riêng, kiểm snapshot path/mode/byte và metadata link/FIFO; test tập trung guard không đọc/liệt kê ngoài path cho phép, full regression cũ. Không có dữ liệu thật, nhà in/cuộc gọi provider, upload hay in vật lý.
+
 ## Tiếp theo (chưa thực hiện)
 
 1. Kiểm riêng lỗi tại bước công bố cuối của build/out (xóa/rename), sau khi đã chuẩn bị gói đầy đủ; chưa bảo đảm giao dịch khi mất điện hoặc nhiều người ghi đồng thời.
