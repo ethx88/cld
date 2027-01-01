@@ -207,6 +207,8 @@ def load_template(printer_id, template_id, size):
     if "assumptions" in template and not (isinstance(template["assumptions"], list)
                                           and all(map(_text, template["assumptions"]))):
         raise Problem(f"{name}: 'assumptions' must be a list of texts")
+    if not isinstance(size, str):
+        raise Problem("size: use an exact text key from the local catalog")
     if size not in template["sizes"]:
         raise Problem(f"size: template {template_id} has {sorted(template['sizes'])}, not '{size}'")
     template["printer"] = {"id": printer_id, **printer}
