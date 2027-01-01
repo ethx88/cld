@@ -126,7 +126,7 @@ class AgentBuildResult(unittest.TestCase):
             self.assertEqual(err.getvalue(), "")
             self.assertEqual(machine.call_count, 1)
             build.assert_called_once()
-        for command, flag in (("verdict", "--date-span"), ("package", "--json"), ("build", "--date-span")):
+        for command, flag in (("verdict", "--date-span"), ("package", "--date-span"), ("build", "--date-span")):
             argv = [command, str(SET)]
             if command == "verdict":
                 argv.append(str(SET.with_name("qa-unused-review-sheet.json")))

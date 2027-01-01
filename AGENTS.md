@@ -22,6 +22,8 @@ CLD là CLI Python/Pillow chạy cục bộ để dựng lịch print-on-demand;
   
 - Chỉ khi có yêu cầu rõ ghi verdict từ phiếu đã do người xem khác lập, dùng `python3 -B pcal.py verdict sets/<id>.json PHIEU.json --json`. Đây là lệnh ghi/dựng lại, không phải review-check. Exit 0 và state accepted chỉ là chốt phiếu cũ đạt; exit 1 state rejected vẫn có thể đã lưu verdict, xem findings cố định (không có nội dung note). Nhận record_path thực trả và checked_build_digest của bản dựng được kiểm; không tự suy diễn hash phiếu stale khớp. Review_checked true khi có kết quả hoàn chỉnh, approval/package_status vẫn not_checked. Xem warnings/readiness_gaps và giữ các chốt quyền ảnh/owner/package riêng, không tự gửi/điền/duyệt. Lỗi report null không bảo đảm chưa ghi file; không chạy lại tự động.
 
+- Chỉ khi được phép đóng gói thực sự, dùng `python3 -B pcal.py package sets/<id>.json --json` (hoặc thêm `--draft` nếu được yêu cầu bản nháp rõ ràng). Đây là hành động ghi/dựng như package cũ, không phải check. Chỉ dùng package paths/digest đúng khi exit 0 và receipt package có dữ liệu của lần gọi. Normal chỉ ready_for_owner_approval, chưa duyệt/đăng; draft_not_for_sale, review_checked false. Khi exit 1/package null, build/latest có thể đã đổi mà out còn gói cũ; không gửi nhầm gói, không tự retry/fallback/draft. Xem errors nhãn chốt an toàn, không note/reviewer/exception thô, errors không cho phép bỏ chốt owner/quyền ảnh/duyệt thật. Approval not_checked, không upload/đặt in.
+
 ## Ranh giới
 
 - `new`, `build`, `review`, `verdict`, `package` có thể ghi file. Chỉ khám phá/kiểm thì không gọi chúng; dùng review-check cho phiếu cụ thể đã có. Gọi lại `review` tạo phiếu trống mới; tránh xóa phiếu đã điền. Phiếu duyệt gắn hash đầy đủ, người viết không tự duyệt.
