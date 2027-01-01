@@ -86,7 +86,7 @@ class AgentCheck(unittest.TestCase):
         self.assertEqual(self.report(out.getvalue(), "error", False)["errors"], [message])
         self.assertEqual(err.getvalue(), "")
         for args in [("check", SET, "--json", "--year", "not-int"),
-                     ("package", SET, "--json")]:
+                     ("package", SET, "--date-span")]:
             result = self.cli(*args)
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, "")

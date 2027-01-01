@@ -168,7 +168,7 @@ class AgentReviewResult(unittest.TestCase):
             write.assert_called_once_with(folder, value)
         for argv, flag in [
             (["verdict", str(SET), str(SET.with_name("qa-unused-review-sheet.json")), "--date-span"], "--date-span"),
-            (["package", str(SET), "--json"], "--json"),
+            (["package", str(SET), "--date-span"], "--date-span"),
             (["review", str(SET), "--date-span"], "--date-span")]:
             out, err = io.StringIO(), io.StringIO()
             with mock.patch.object(pcal.setfile, "load_set") as load, \

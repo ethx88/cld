@@ -2,6 +2,7 @@
 """Print-on-demand calendar files: catalog, status, review-check, new, check, build, review, verdict, package."""
 import argparse
 import json
+import re
 import sys
 import traceback
 from pathlib import Path
@@ -250,6 +251,113 @@ def verdict_json(args):
     return 0 if report["ok"] else 1
 
 
+def _safe_package_errors(items, spec):
+    """Keep existing known gate labels, not arbitrary Problem or review text."""
+    fixed = {
+        "(use --draft for a package that is clearly marked not for sale)",
+        "review: nobody has reviewed this set (pcal.py review, then verdict)",
+        "review: sheet must be an object",
+        "review.answers: must be an object",
+        "review: date must be a real calendar date",
+        *(f"review.{key}: answer must be an object" for key in review.QUESTIONS),
+        "research.buyer: who is it", "research.user: who is it",
+        *(f"research.evidence: no '{kind}' evidence" for kind in ("use", "buyer", "counter")),
+        "research.evidence: need at least two different pages",
+        "research.selection: the owner has not chosen this idea",
+        "set: must be a JSON object",
+    }
+    art_fields = ["cover.art", *(f"months[{i}].art" for i in range(12))]
+    for field in art_fields:
+        fixed.add(f"{field}: placeholder art")
+        fixed.add(f"{field}.rights: say who made the picture and why it may be sold")
+    # A source-DPI warning may name one of the selected template's validated
+    # page IDs. Keep the ID and the rule, never an arbitrary finding string.
+    pages = spec.get("pages", []) if isinstance(spec, dict) else []
+    pages = pages if isinstance(pages, list) else []
+    positions = {page["position"] for page in pages
+                 if isinstance(page, dict) and isinstance(page.get("position"), str)
+                 and setfile.ID_FILE.fullmatch(page["position"])}
+    result = []
+    for item in items:
+        if not isinstance(item, str):
+            result.append("package: local check or gate failed")
+        elif item in fixed:
+            result.append(item)
+        elif item.startswith(("review:", "review.")):
+            result.extend(_safe_verdict_findings([item]))
+        elif item.startswith("events: ") and item.endswith(" is not a date (MM-DD or YYYY-MM-DD)"):
+            result.append("events: invalid date (MM-DD or YYYY-MM-DD)")
+        elif re.fullmatch(r"research\.evidence\[[0-9]+\]: needs https source, date, observation, limitation", item):
+            result.append("research.evidence: needs https source, date, observation, limitation")
+        else:
+            match = re.fullmatch(r"([A-Za-z0-9_-]+): art is only [0-9]+ dpi at print size", item)
+            if match is not None and match.group(1) in positions:
+                result.append(f"{match.group(1)}: source artwork DPI below threshold")
+            else:
+                result.append("package: local check or gate failed")
+    return result
+
+
+def package_json(args):
+    """Report only the promoted result of this explicit package invocation."""
+    mode = "draft" if args.draft else "normal"
+    report = {
+        "schema_version": 1, "command": "package", "mode": mode,
+        "status": "error", "ok": False, "project": None, "package": None,
+        "warnings": None, "readiness_gaps": None, "errors": [],
+        "review_checked": False, "approval": "not_checked", "package_status": "not_completed",
+    }
+    phase = "load"
+    spec = None
+    encoded = None
+
+    def internal_failure():
+        # Exception values and paths can contain private submitted review text.
+        # A null receipt does not roll back a build or a promoted output.
+        report.update(status="internal_error", errors=["Unexpected package failure; see stderr."])
+        print(f"Unexpected package failure during {phase}; no complete result.", file=sys.stderr)
+
+    try:
+        data, template, spec, base = setfile.load_set(args.file, args.year, args.start_month)
+        phase = "package"
+        out, manifest = package.package(args.file, data, template, spec, base, args.draft)
+        phase = "report"
+        # Do not look up a same-name old out directory or build/latest after an
+        # error. Use only this invocation's returned, already promoted result.
+        relative = out.relative_to(ROOT).as_posix()
+        completed = dict(
+            report, status="ok", ok=True,
+            project={"id": manifest["id"], "year": manifest["year"],
+                     "start_month": manifest["start_month"], "printer": manifest["printer"],
+                     "template": str(manifest["template"]), "size": manifest["size"]},
+            package={"folder": relative, "manifest": relative + "/manifest.json",
+                     "upload_dir": relative + "/upload",
+                     "contact": relative + "/preview/contact.png",
+                     "contact_guides": relative + "/preview/contact-guides.png",
+                     "open": relative + "/OPEN.txt", "digest": manifest["hash"],
+                     "file_count": len(manifest["files"])},
+            warnings=manifest["warnings"], readiness_gaps=manifest["not_ready"],
+            review_checked=not args.draft,
+            package_status="draft_not_for_sale" if args.draft else "ready_for_owner_approval",
+        )
+        # Finish serialization before publishing success; a late reporting
+        # failure still leaves the original null result.
+        encoded = json.dumps(completed, ensure_ascii=True)
+        report = completed
+    except Problem as problem:
+        if phase == "report":
+            internal_failure()
+        else:
+            try:
+                report["errors"] = _safe_package_errors(problem.items, spec)
+            except Exception:
+                internal_failure()
+    except Exception:
+        internal_failure()
+    print(encoded if encoded is not None else json.dumps(report, ensure_ascii=True))
+    return 0 if report["ok"] else 1
+
+
 def catalog_json():
     """Report only local template configuration, not live provider or project readiness."""
     report = {"schema_version": 1, "command": "catalog", "scope": "local_config",
@@ -342,6 +450,7 @@ def main(argv=None):
             p.add_argument("--json", action="store_true", help="emit one versioned verdict result")
         if command == "package":
             p.add_argument("--draft", action="store_true", help="skip sale gates and mark the package not for sale")
+            p.add_argument("--json", action="store_true", help="emit one versioned package result")
     args = parser.parse_args(argv)
     if args.command == "catalog":
         return catalog_json()
@@ -360,6 +469,8 @@ def main(argv=None):
         return review_json(args)
     if args.command == "verdict" and args.json:
         return verdict_json(args)
+    if args.command == "package" and args.json:
+        return package_json(args)
     try:
         if args.command == "new":
             selectors = (args.printer, args.template, args.size)

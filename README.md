@@ -154,6 +154,20 @@ Chỉ chạy khi đã được yêu cầu **ghi verdict thực sự** từ phi�
 - `findings` là các chốt âm cố định: ví dụ `review.grid: not passed` không kèm ghi chú, cùng các lỗi hash/người xem/ngày/note còn thiếu đã có; finding chưa nhận diện dùng thông báo chung. Không xuất giá trị reviewer hay nội dung note từ phiếu. `errors: []` khi thao tác đã trả kết quả, kể cả rejected. `approval` và `package_status` luôn not_checked, không chạy package hay tự thay readiness/điều kiện owner/rights.
 - Exit 1 / status error: lỗi kỹ thuật đã biết trước đọc phiếu được giữ; lỗi cấu trúc phiếu đã biết (object/date) giữ thông báo cố định, lỗi đọc/JSON hoặc lỗi ghi nhận chưa nhận diện dùng thông báo chung không chứa đường dẫn lỗi/nội dung phiếu. Lỗi ngoài dự kiến `internal_error` có thông báo chung stdout và tên bước lỗi cố định stderr, không có exception/traceback hoặc dữ liệu phiếu. Khi chưa có report hoàn chỉnh, project/artifact/verdict/warnings/readiness_gaps/findings là null, review_checked false; **không suy diễn đã hoàn tác**: build hoặc file verdict có thể đã được ghi trước lỗi. Sai cú pháp exit 2 không JSON. Verdict mặc định giữ nguyên cách in/chốt/ghi file, kể cả ghi chú trong stderr lỗi cũ.
 
+### Kết quả package cho agent (JSON, có ghi file)
+
+```sh
+python3 -B pcal.py package sets/dreamship-desk-2027.json --json
+python3 -B pcal.py package sets/dreamship-desk-2027.json --draft --json
+```
+
+Chỉ chạy khi được phép **đóng gói thực sự**. Vẫn đúng hành động cũ: load bộ lịch hiệu lực, dựng một lần qua package, kiểm các chốt cũ (normal), copy/kiểm file và ghi OPEN rồi công bố gói. `--draft` là yêu cầu riêng, bỏ chốt bán như cũ và ghi rõ không bán; không tự chọn draft để che lỗi normal. Không gọi dịch vụ nhà in, upload, đặt in hoặc duyệt thay chủ dự án.
+
+- `--json` xuất một object ASCII + LF, schema_version 1, command package, mode normal/draft. Chỉ exit 0/status ok/ok true khi lần gọi package **vừa trả kết quả**, có project, package và warnings/readiness_gaps từ manifest thực trả. `package.folder/manifest/upload_dir/contact/contact_guides/open` là path tương đối gốc repo của đúng gói vừa công bố, full digest và file_count từ manifest đó; không tra lại latest, không tự dùng thư mục out cũ cùng tên, không dựng hoặc package lần hai.
+- Normal thành công: `review_checked: true` chỉ nghĩa chốt review cục bộ của package đã chạy/đạt, `package_status: "ready_for_owner_approval"`; chưa được owner duyệt, chưa xác thực quyền/ý kiến thật/chất lượng bản in, chưa đăng. Draft thành công: review_checked false, package_status draft_not_for_sale; warnings/readiness_gaps có thể còn thiếu. `approval: "not_checked"` luôn cố định.
+- Exit 1 / status error: errors gồm nhãn chốt cục bộ cố định nhận diện được (owner, quyền ảnh, placeholder, review/static rule, ID trang với cảnh báo DPI nguồn, v.v.); bỏ nội dung note/reviewer, giá trị ngày sai và lỗi động không nhận diện dùng nhãn chung. Không chuyển Problem/đường dẫn lỗi thô vào machine streams. Lỗi ngoài dự kiến internal_error có thông báo chung stdout và tên bước cố định stderr, không exception/traceback/nội dung phiếu. Với lỗi, project/package/warnings/readiness_gaps null, review_checked false vì không có report hoàn chỉnh, package_status not_completed. Sai cú pháp exit 2 không JSON.
+- **Không suy diễn rollback hoặc gói mới từ file có sẵn.** Cùng id/năm/tháng, một lần đóng gói B thất bại có thể đã dựng B và cập nhật build/latest trong khi out vẫn là gói A nguyên vẹn. Kiểm exit và receipt của chính lần gọi; nếu package null, không chuyển giao A hoặc B như gói mới, không tự chạy lại. Package mặc định human và các thao tác/chốt cũ giữ nguyên, kể cả lỗi cũ có nội dung note.
+
 Hướng dẫn tác vụ cho agent: [AGENTS.md](AGENTS.md).
 
 Sau `review`, điền trực tiếp phiếu `review-blank.json` tại đường dẫn được in rồi dùng chính đường dẫn đó cho `verdict`. Khi dựng lại đúng hash đầy đủ, script giữ nguyên file phiếu đã điền; bản dựng hash khác không nhận phiếu cũ. Gọi lại `review` là yêu cầu tạo phiếu trống mới, vì vậy giữ một bản sao nếu muốn làm lại phiếu mà không mất bản đã điền.
