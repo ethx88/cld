@@ -290,6 +290,8 @@ def _safe_package_errors(items, spec):
             result.extend(_safe_verdict_findings([item]))
         elif item.startswith("events: ") and item.endswith(" is not a date (MM-DD or YYYY-MM-DD)"):
             result.append("events: invalid date (MM-DD or YYYY-MM-DD)")
+        elif re.fullmatch(r"events\[[0-9]+\]\.label: non-empty text", item):
+            result.append(item)
         elif re.fullmatch(r"research\.evidence\[[0-9]+\]: needs https source, date, observation, limitation", item):
             result.append("research.evidence: needs https source, date, observation, limitation")
         else:

@@ -45,7 +45,7 @@ Chạy từ thư mục gốc: `python3 -B pcal.py ...`. Nói với chủ dự á
 - `printer`: nhà in, mặc định `printify`; dữ liệu ở `data/printers/`. Với `dreamship`: template, khổ và điểm còn phải xác nhận ở `docs/dreamship.md`; không có `provider`.
 - `moon_phases`: `true` để vẽ bốn pha trăng chính, mặc định tắt; `moon_timezone` mặc định `America/New_York`. Chỉ bật khi chủ dự án yêu cầu.
 - `months` đúng 12 mục theo **thứ tự của lịch**: mục đầu là tháng bắt đầu.
-- `events`: `MM-DD` lặp mỗi năm, `YYYY-MM-DD` một lần. Nhãn ngắn; không vừa ô thì build báo lỗi.
+- `events`: `MM-DD` lặp mỗi năm, `YYYY-MM-DD` một lần. Nhãn ngắn là chuỗi có nội dung, không boolean/số/list/object hoặc chỉ khoảng trắng; không vừa ô thì build báo lỗi. Giữ nguyên nhãn hợp lệ và thứ tự (không trim/ép kiểu); lỗi `events[N].label: non-empty text` cần sửa rõ sau chốt ngày. Không có sự kiện thì dùng []; không dùng nhãn trắng để mong chỉ tô màu số ngày. Nếu brief cần đánh dấu ngày không chữ, hỏi rõ thay vì tự thêm nhãn.
 - Chữ in (tiêu đề, năm trong phụ đề) không tự đổi theo `--year`. Đổi năm thì sửa lại chữ; lịch vắt hai năm ghi cả hai (`2027-2028`), nếu không `package` từ chối.
 - Chưa có ảnh: `{"placeholder": "hills"}`. Ảnh giữ chỗ không bao giờ đóng gói bán được.
 - Đường dẫn `file` tính từ thư mục chứa file JSON.
