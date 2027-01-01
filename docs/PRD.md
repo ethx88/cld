@@ -6,8 +6,8 @@ Dựng bộ lịch print-on-demand từ cấu hình JSON, có thể kiểm lại
 
 ## Các luồng chính
 
-- `new` tạo mẫu cấu hình; `check` kiểm cấu hình, lịch, chuẩn và bố cục; `build` tạo file in, contact sheet và manifest gắn với nội dung.
-- `review`/`verdict` thu phiếu duyệt cho đúng bản dựng. `package --draft` đóng gói bản nháp có nhãn không bán; bản thường phải qua các chốt readiness và phiếu duyệt.
+- `new` tạo mẫu cấu hình; agent chọn theo mục đích: `check` kiểm cấu hình/lịch/chuẩn/bố cục trong bộ nhớ không ghi file; `build` khi được phép chỉ dựng artifact/file in/contact sheet/manifest; `review` khi được yêu cầu rõ cả artifact và phiếu trống mới, đã dựng một lần rồi ghi phiếu, không cần build riêng chỉ để lấy artifact. Check/dựng độc lập vẫn có ích nếu có mục đích riêng.
+- `review` tạo/reset phiếu trống để người xem khác thực sự xem, không dùng để lấy đường dẫn phiếu đã điền; `verdict` ghi/chốt phiếu đúng bản dựng khi được yêu cầu. Giữ cùng năm/tháng bắt đầu hiệu lực cho check/build/review/status/verdict/package, giữ đường dẫn phiếu và full digest đã lưu cho review-check chỉ đọc. Không bỏ lượt dựng/chốt của verdict/package hay tự phê duyệt. `package --draft` đóng gói bản nháp có nhãn không bán; bản thường phải qua các chốt readiness và phiếu duyệt.
 - Chủ dự án duyệt ý tưởng, quyền sử dụng ảnh, nội dung và bản in. Script không đặt hàng, không tải lên nhà in, không xác thực lời tự khai.
 
 ## Tiêu chí nghiệm thu
@@ -26,7 +26,7 @@ Dựng bộ lịch print-on-demand từ cấu hình JSON, có thể kiểm lại
 - Agent có thể kiểm chỉ đọc cấu trúc phiếu đã có, so đủ digest với giá trị caller và nhận danh sách trường chưa điền (không xuất nội dung nhận xét), tách khỏi status lịch sử, nhận xét/duyệt thật và hành động verdict ghi file. Phiếu trống hoặc nhận xét âm có thể hợp lệ cấu trúc; không tự điền, dựng, xác thực digest mới hay cấp phép bán.
 - Sau yêu cầu ghi verdict rõ ràng, agent nhận JSON opt-in của đúng lần ghi/chốt hiện có, phân biệt accepted/rejected đã lưu với lỗi chưa hoàn thành; checked_build_digest thuộc bản dựng được kiểm, không tự khẳng định hash phiếu khớp hay quyền/owner/duyệt/gói. Không xuất nội dung note/reviewer từ phiếu, không tự điền/ghi lại hoặc hứa hoàn tác, giữ người xem khác và các chốt bán riêng.
 - Sau yêu cầu đóng gói rõ ràng, agent nhận JSON opt-in từ đúng out/manifest/full digest của lần package thành công; không lấy gói cũ cùng khóa hoặc build/latest nếu lần gọi lỗi. Draft giữ không bán/review chưa kiểm, normal qua chốt local để owner quyết định, không tự duyệt. Lỗi package null và nhãn an toàn (không ghi nội dung note/reviewer/exception), không hứa hoàn tác hoặc tự chạy lại/đổi draft/đăng bán.
-- Khi bàn giao upload muộn, agent giữ receipt package thành công và manifest byte nguyên gốc ngay sau lần gọi; helper Python chỉ đọc đối chiếu khóa gói/full digest/manifest chính xác/tập mặt in/hash trong workspace riêng, dừng nếu đã bị thay hoặc không an toàn. Không fallback, không tự dựng/gói lại, không coi đây là xác thực, freshness, phê duyệt hoặc checksum preview/OPEN/ZIP; không bảo đảm nhiều writer/race.
+- Khi bàn giao upload muộn, agent giữ receipt package thành công và manifest byte nguyên gốc ngay sau lần gọi; helper Python `printcal.handoff.verify_upload` chỉ đọc đối chiếu khóa gói/full digest/manifest chính xác/tập mặt in/hash trong workspace riêng, dừng nếu đã bị thay hoặc không an toàn. Không fallback, không tự dựng/gói lại, không coi đây là xác thực, freshness, phê duyệt hoặc checksum preview/OPEN/ZIP; không bảo đảm nhiều writer/race.
 - Agent có đường kiểm chỉ đọc với kết quả JSON có version, phân biệt lỗi kiểm, cảnh báo, điều kiện chưa đủ và trạng thái chưa kiểm duyệt/gói. Không biến kết quả kỹ thuật thành duyệt người, quyền ảnh hay phép đăng bán.
 
 ## Chưa xác minh / ngoài phạm vi

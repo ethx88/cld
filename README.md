@@ -13,21 +13,80 @@ Quy trình làm một bộ lịch, từ chọn ý tưởng đến gói chờ duy
 
 Cần Python 3 và Pillow. Không cần mạng hay tài khoản. Font (Inter, Fraunces, giấy phép OFL) nằm trong `fonts/`.
 
+Các ví dụ dưới đây là những lệnh riêng theo nhu cầu, **không chạy nguyên danh sách**:
+
+- Khám phá: `python3 -B pcal.py catalog --json`; xem bản dựng lịch sử: `python3 -B pcal.py status sets/sample-2027.json --json` (chỉ đọc).
+- Tạo file mẫu được phép: `python3 -B pcal.py new ten-bo-lich`.
+- Chọn một mục đích: kiểm chỉ đọc `python3 -B pcal.py check sets/sample-2027.json`; **hoặc** chỉ dựng file `python3 -B pcal.py build sets/sample-2027.json`; **hoặc** dựng và tạo phiếu trống mới khi được yêu cầu `python3 -B pcal.py review sets/sample-2027.json`. Không mặc định build rồi review.
+- Với phiếu đã có: `python3 -B pcal.py review-check PHIEU.json --digest FULL_DIGEST --json` (chỉ đọc). Chỉ khi được phép ghi nhận kết quả do người khác xem, mới dùng `python3 -B pcal.py verdict sets/sample-2027.json PHIEU.json`.
+- Chỉ khi được phép đóng gói: `python3 -B pcal.py package sets/sample-2027.json` (bản để chủ dự án duyệt); hoặc `python3 -B pcal.py package sets/sample-2027.json --draft` (bản nháp ghi rõ không bán, nếu được yêu cầu riêng).
+- Kiểm thử code: `python3 -B -m unittest discover -s tests`.
+
+`--year 2028` và `--start-month 7` ghi đè giá trị hiệu lực của lần gọi, không sửa file JSON.
+
+### Chọn lệnh theo mục đích (agent)
+
+Đây là các lựa chọn, **không phải chuỗi bắt buộc**. Chạy từ gốc repo. Ví dụ bên dưới dùng cùng năm/tháng bắt đầu hiệu lực (2028/7) để minh họa cú pháp; phải dùng bộ lịch và thời kỳ đã được yêu cầu, kiểm lại năm in trên bìa vì override năm không tự đổi tiêu đề. Mẫu placeholder không phải ví dụ gói đủ điều kiện bán.
+
+**1. Chỉ cần bằng chứng không ghi file, kiểm lỗi/bố cục.** Dùng check; nó vẽ/kiểm bố cục trong bộ nhớ, không chỉ đọc schema rẻ tiền, và không sinh file in hay phiếu. Dùng schema 1:
+
 ```sh
-python3 -B pcal.py catalog --json            # mẫu/khổ theo cấu hình cục bộ
-python3 -B pcal.py status sets/sample-2027.json --json # bằng chứng bản dựng đã lưu, chỉ đọc
-python3 -B pcal.py new ten-bo-lich              # file khởi đầu trong sets/
-python3 -B pcal.py check sets/sample-2027.json  # JSON sai ở đâu, còn thiếu gì trước khi bán
-python3 -B pcal.py build sets/sample-2027.json  # 26 PNG + contact sheet
-python3 -B pcal.py review sets/sample-2027.json # phiếu trống cho người xem khác
-python3 -B pcal.py review-check PHIEU.json --digest FULL_DIGEST --json # kiểm cấu trúc, chỉ đọc
-python3 -B pcal.py verdict sets/sample-2027.json PHIEU.json
-python3 -B pcal.py package sets/sample-2027.json          # bản để chủ dự án duyệt
-python3 -B pcal.py package sets/sample-2027.json --draft  # bản nháp, ghi rõ không bán
-python3 -B -m unittest discover -s tests
+python3 -B pcal.py check sets/dreamship-desk-2027.json --year 2028 --start-month 7 --json
 ```
 
-`--year 2028` và `--start-month 7` ghi đè giá trị trong file.
+Hoặc nếu cần đối chiếu phạm vi ngày một lần, dùng schema 2 thay cho lệnh trên:
+
+```sh
+python3 -B pcal.py check sets/dreamship-desk-2027.json --year 2028 --start-month 7 --json --date-span
+```
+
+Vẫn xem exit/status/errors/warnings/readiness_gaps (và date_span nếu yêu cầu); kiểm chỉ đọc có giá trị độc lập, chẳng hạn trước khi được phép ghi hoặc kiểm phạm vi ngày, không bỏ nó nếu có mục đích riêng. `next_action` chỉ là gợi ý, không cấp phép chạy tiếp.
+
+**2. Được phép dựng, chỉ dựng file và xem thử, chưa yêu cầu phiếu mới.** Dùng build một lần; nhận artifact, manifest/contact/contact_guides/files_dir và full digest từ chính receipt, không tạo/reset phiếu.
+
+```sh
+python3 -B pcal.py build sets/dreamship-desk-2027.json --year 2028 --start-month 7 --json
+```
+
+**3. Được yêu cầu rõ cả artifact và phiếu trống mới cho người xem khác.** Dùng review một lần:
+
+```sh
+python3 -B pcal.py review sets/dreamship-desk-2027.json --year 2028 --start-month 7 --json
+```
+
+Review đã thực hiện một lượt build đầy đủ rồi ghi một phiếu trống, trả cả artifact giống build (folder/manifest/files_dir/contact/contact_guides/full digest/file_count) và review_sheet.path/digest/state blank, warnings/readiness_gaps. Vì vậy **không cần một lượt build riêng chỉ để lấy artifact** trước review. Nếu đã dựng độc lập để xem thử rồi mới có yêu cầu tạo phiếu, review vẫn dựng như cũ. Đây là bỏ đúng một lượt build dư trong nhánh kết hợp, không phải benchmark tốc độ hay giảm công của từng lần dựng.
+
+Chỉ tạo/reset khi được phép: review có thể reset phiếu đã điền cùng digest; không gọi review để tìm đường dẫn. Lưu receipt thành công/đường dẫn phiếu và full digest đã lưu trong phiên bàn giao; nếu đã có phiếu, lấy đường dẫn cụ thể đó, không tạo lại. Exit 0 không nói đã duyệt; lỗi artifact/review_sheet null không bảo đảm hoàn tác file. Người xem khác phải thực sự xem contact/guide/file in và ghi nhận xét thật.
+
+**Các bước riêng nếu có nhu cầu và quyền:** giữ cùng năm/tháng bắt đầu hiệu lực cho mọi lệnh có file bộ lịch (check/build/review/status/verdict/package), kể cả khi bỏ qua giá trị mặc định trong file. Status là tùy chọn chỉ đọc bằng chứng lịch sử, không kiểm freshness hay approval:
+
+```sh
+python3 -B pcal.py status sets/dreamship-desk-2027.json --year 2028 --start-month 7 --json
+```
+
+Đặt hai biến shell `SHEET_PATH` (đường dẫn phiếu cụ thể từ receipt đã giữ, hoặc file người xem đã điền được chỉ định) và `FULL_DIGEST` (đủ 64 ký tự hex thường từ artifact/review_sheet cùng bàn giao đã lưu; hai digest trong receipt review thành công khớp nhau) trước ví dụ chỉ đọc sau. Không dùng digest từ latest hay tiền tố. Review-check không nhận override năm/tháng, chỉ so phiếu với digest caller và báo cấu trúc/trường chưa điền; không thay người xem hay verdict:
+
+```sh
+python3 -B pcal.py review-check "$SHEET_PATH" --digest "$FULL_DIGEST" --json
+```
+
+Chỉ sau nhận xét thật của người xem khác và khi được yêu cầu ghi verdict, với `SHEET_PATH` trỏ đúng phiếu đã điền:
+
+```sh
+python3 -B pcal.py verdict sets/dreamship-desk-2027.json "$SHEET_PATH" --year 2028 --start-month 7 --json
+```
+
+Khi được phép đóng gói thường, dùng lệnh dưới đây; chỉ kết quả của chính lần gọi, không phải approval thực. Hoặc yêu cầu riêng gói nháp ở ví dụ cuối, ghi rõ không bán; không tự chuyển sang draft khi lỗi normal:
+
+```sh
+python3 -B pcal.py package sets/dreamship-desk-2027.json --year 2028 --start-month 7 --json
+```
+
+```sh
+python3 -B pcal.py package sets/dreamship-desk-2027.json --year 2028 --start-month 7 --json --draft
+```
+
+Không tự chạy tiếp chỉ vì lệnh trước thành công: việc bỏ build dư **không bỏ lượt dựng/chốt của verdict/package** khi được yêu cầu; giữ người xem khác, chốt quyền/owner và quyết định của chủ dự án. Với bàn giao upload muộn, lưu receipt và manifest byte của package thành công rồi dùng `verify_upload` như phần bên dưới, dừng nếu không khớp, không fallback/repackage. Không upload, đặt in hoặc duyệt tự động.
 
 ### Khám phá cấu hình cho agent (JSON, chỉ đọc)
 
@@ -83,7 +142,7 @@ Ngoài `catalog --json` và `status ... --json`, `check` hỗ trợ `--json`. L�
 - `status: "ok"`, `ok: true`, exit 0: kiểm cấu hình và bố cục đạt, **không đồng nghĩa đủ điều kiện bán**. `warnings` và `readiness_gaps` là hai danh sách thông báo gốc, có thể không rỗng; `errors` rỗng.
 - `status: "error"`, `ok: false`, exit 1: lỗi kiểm đã biết; `errors` chứa thông báo gốc. `status: "internal_error"`, exit 1: lỗi ngoài dự kiến, stdout chỉ có thông báo chung, xem stderr để chẩn đoán. Khi lỗi, `project`, `spec`, `warnings` và `readiness_gaps` là null (chưa có kết quả hoàn chỉnh, không coi là không có vấn đề).
 - `command` luôn là `"check"`. Khi thành công, `project` gồm id, year, start_month, printer, template, size; `spec` gồm format, file_count, canvas_px, dpi.
-- `review_checked: false` và `package_status: "not_checked"` luôn cố định: lệnh không kiểm phiếu duyệt hay chốt đóng gói. `next_action` chỉ là gợi ý: `fix_errors` (sửa lỗi), `inspect_error` (xem chẩn đoán), `resolve_readiness` (xử lý các cảnh báo/điểm còn thiếu), hoặc `build_and_review` (dựng và duyệt độc lập sau khi được phép). Không tự chạy hành động tiếp theo.
+- `review_checked: false` và `package_status: "not_checked"` luôn cố định: lệnh không kiểm phiếu duyệt hay chốt đóng gói. `next_action` chỉ là gợi ý: `fix_errors` (sửa lỗi), `inspect_error` (xem chẩn đoán), `resolve_readiness` (xử lý các cảnh báo/điểm còn thiếu), hoặc `build_and_review` (chọn hành động dựng/phiếu theo mục đích ở trên, rồi duyệt độc lập khi được phép; không bắt buộc chạy build rồi review). Không tự chạy hành động tiếp theo.
 - Lỗi cú pháp gọi lệnh (ví dụ tham số sai kiểu) vẫn dùng argparse, exit 2, usage ở stderr và không có JSON. Lệnh mặc định không đổi, không cần đổi cách đọc của người dùng.
 
 #### Kiểm phạm vi ngày (opt-in, schema 2)

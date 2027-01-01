@@ -16,17 +16,17 @@ Khổ, số file, giá, nhà in: đọc `printify-catalog.md` cạnh file này; 
 2. **Chọn mẫu.** Treo tường: 1368. Để bàn: 1170. Mẫu mới: khổ, nhà in, tên mặt in, vùng an toàn là dữ liệu, không sửa code; đo vùng an toàn, lỗ treo, gáy từ SVG của designer API, không đo được thì ghi là giả định.
 3. **JSON.** Một file cho mỗi bộ: `sets/<ten>.json`. Năm và tháng bắt đầu là tham số. Pha trăng là tùy chọn, mặc định cho bộ giáo viên là tắt.
 4. **Ảnh.** Dùng `image-use` hoặc tự vẽ. Không dùng tác phẩm có bản quyền của người khác. Trước khi có ý tưởng được chọn thì dùng ảnh giữ chỗ.
-5. **check, build.** Script tự tính ngày, thứ, lễ và kiểm đủ file, đúng pixel, phủ bleed, chữ trong vùng an toàn, chừa lỗ treo và gáy.
+5. **Chọn theo mục đích.** Xem ba nhánh [skill calendar-set](../calendar-set/SKILL.md#thứ-tự) và ví dụ README. Check chỉ đọc (vẫn vẽ/kiểm bố cục trong bộ nhớ, có tùy chọn date-span khi cần); nếu được phép chỉ dựng artifact thì build; nếu được yêu cầu rõ cả artifact và phiếu trống mới cho người xem khác thì review --json một lần đã dựng và ghi phiếu, không cần build riêng chỉ để lấy artifact. Vẫn check hoặc build độc lập nếu có mục đích riêng. Giữ cùng năm/tháng bắt đầu hiệu lực cho check/build/review/status/verdict/package, không tự quay về mặc định. Script vẫn tính ngày, thứ, lễ và kiểm các chốt tương ứng; không coi exit 0 là duyệt.
 6. **Xem thử.** Tự nhìn contact sheet (lỗi hình, chữ hoặc người lọt vào ảnh, phong cách lệch), gửi chủ dự án kèm ảnh.
-7. **Duyệt độc lập.** Người không viết, chỉ đọc. Spec nêu:
+7. **Duyệt độc lập.** Người xem phải là người không viết; thực sự xem file rồi ghi nhận xét vào phiếu dành cho họ. Nếu bước 5 đã tạo phiếu thì dùng đúng receipt/đường dẫn và full digest đó; nếu đã có phiếu điền thì không gọi review để tìm đường dẫn (có thể reset cùng digest). Chỉ tạo phiếu trống mới khi được phép rõ. Review-check chỉ đọc cấu trúc và khớp digest caller, không thay việc xem, không ghi verdict. Spec nêu:
    - ngày, thứ, lễ Mỹ và mốc riêng của chủ đề, đối chiếu nguồn độc lập với code;
    - đủ file, đúng pixel, bleed, vùng an toàn;
    - các chốt chặn `package` có vượt qua được không;
    - nhìn ảnh xuất ra; ghi lỗi nào chặn bán, kèm cách tái hiện.
    Lỗi nặng: gửi lại worker viết, rồi duyệt lại.
 8. **Chủ dự án duyệt** bản xem thử.
-9. **Đóng gói.** `package` không `--draft`, phiếu `sets/<ten>.review.json` do người duyệt commit. Bị từ chối thì báo lý do, không sửa code hay dữ liệu để lách. Gói ở `out/<ten>-<nam>-<thang>/` (`upload/`, `preview/`, `manifest.json`, `OPEN.txt`).
-10. **Kiểm gói** rồi báo chủ dự án: đếm file và đo pixel trong `upload/`, đường dẫn, điểm chưa chắc.
+9. **Ghi nhận và đóng gói.** Chỉ khi được yêu cầu ghi verdict từ phiếu thật của người xem khác, dùng verdict đúng cùng năm/tháng đã chọn; kết quả đạt chốt cục bộ chưa phải quyết định của chủ dự án. Khi được phép package không `--draft`, giữ các chốt readiness/phiếu/quyền/owner và lượt dựng hiện có; gói nháp chỉ theo yêu cầu riêng. Bị từ chối thì báo lý do, không sửa code/dữ liệu để lách, không dùng out cũ hay tự gọi lại. Gói ở `out/<ten>-<nam>-<thang>/` (`upload/`, `preview/`, `manifest.json`, `OPEN.txt`), lấy receipt thực trả từ lần thành công.
+10. **Kiểm gói** rồi báo chủ dự án: đếm file và đo pixel trong `upload/`, đường dẫn, điểm chưa chắc. Nếu bàn giao muộn, lưu receipt thành công và manifest byte ngay từ lần gọi, dùng `verify_upload` như README để kiểm đúng mặt in đã khai; không fallback, tự package lại hoặc suy diễn approval/freshness.
 
 ## Không làm khi chủ dự án chưa duyệt
 Đăng Printify/Dreamship/Etsy, đặt in, tạo tài khoản hay token, chi tiền, push.
