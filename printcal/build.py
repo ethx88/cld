@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import ROOT, Problem, dates, moon, preview, render, setfile
+from . import ROOT, Problem, dates, moon, preview, promotion, render, setfile
 
 LOW_DPI = 250
 YEARS = re.compile(r"\b((?:19|20)\d\d)(?:\s*[-\u2013/]\s*(\d{4}|\d\d)\b)?")
@@ -261,9 +261,9 @@ def build(data, template, spec, base, root=ROOT, log=lambda text: None):
         final = parent / digest[:12]
         if final.exists() or final.is_symlink():
             preserve_review_sheet(final, work, digest)
-            shutil.rmtree(final)
+        # Prepare the final mode before moving any prior verified artifact.
         work.chmod(0o755)
-        work.rename(final)
+        promotion.promote(work, final, kind="build")
         (parent / "latest").write_text(final.name)
         return final, manifest
     finally:
