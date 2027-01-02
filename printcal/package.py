@@ -1,10 +1,67 @@
 """package: rebuild, apply the sale gates, copy the upload files."""
 import json
 import shutil
+import stat
 import tempfile
 from pathlib import Path
 
 from . import ROOT, Problem, build, review
+
+
+def _promote(stage, out):
+    """Promote a checked stage, retaining a recovery path on failed restoration.
+
+    This handles synchronous local I/O errors, not crashes or concurrent writers.
+    """
+    try:
+        mode = out.lstat().st_mode
+    except FileNotFoundError:
+        stage.rename(out)
+        return
+    if not stat.S_ISDIR(mode):
+        raise OSError(f"package: destination is not a regular directory: {out}")
+
+    # Separate from the staging TemporaryDirectory: its cleanup must never
+    # destroy the prior package while it may still need manual recovery.
+    backup = Path(tempfile.mkdtemp(prefix=".previous-package-", dir=out.parent))
+    previous = backup / out.name
+    try:
+        out.rename(previous)
+    except OSError as error:
+        try:
+            backup.rmdir()  # only remove an empty container; never prior data
+        except OSError:
+            raise OSError(f"package: could not move prior output; inspect recovery path {previous}") from error
+        raise
+
+    try:
+        stage.rename(out)
+    except OSError as error:
+        # Observe absence, including dangling links. This is not an atomic
+        # no-replace rename; the caller must exclude concurrent writers.
+        try:
+            out.lstat()
+        except FileNotFoundError:
+            try:
+                previous.rename(out)
+            except OSError as recovery_error:
+                raise OSError(f"package: restoration failed; inspect recovery path {previous}") from recovery_error
+        except OSError as inspection_error:
+            raise OSError(f"package: cannot inspect destination; prior output retained at {previous}") from inspection_error
+        else:
+            raise OSError(f"package: destination occupied; prior output retained at {previous}") from error
+        try:
+            backup.rmdir()
+        except OSError:
+            error.add_note(f"package: restored prior output; could not remove empty backup directory {backup}")
+        raise  # the original promotion error, including errno and arguments
+
+    try:
+        shutil.rmtree(backup)
+    except OSError as error:
+        # New output is already promoted; a partially deleted backup is not
+        # a valid source for rollback. Report failure, retaining what remains.
+        raise OSError(f"package: new output promoted; prior backup cleanup failed at {previous}") from error
 
 
 def package(path, data, template, spec, base, draft=False, root=ROOT, log=lambda text: None):
@@ -35,8 +92,5 @@ def package(path, data, template, spec, base, draft=False, root=ROOT, log=lambda
         lines += ["Assumptions to confirm on a physical proof:"] + [f"- {a}" for a in manifest["assumptions"]]
         (stage / "OPEN.txt").write_text("\n".join(lines) + "\n")
         # Only a complete, checked package may replace the prior output.
-        # The removal/rename itself is not a crash-safe transaction.
-        if out.exists() or out.is_symlink():
-            shutil.rmtree(out)
-        stage.rename(out)
+        _promote(stage, out)
     return out, manifest
