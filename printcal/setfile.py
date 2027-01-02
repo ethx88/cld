@@ -467,4 +467,15 @@ def load_set(path, year=None, start_month=None):
     text_bad += [f"months[{i}].caption: text" for i, month in enumerate(data["months"])
                  if not isinstance(month.get("caption", ""), str)]
     _stop(text_bad)
+    # Preserve earlier validation and existing empty iterable spellings. This
+    # guard is only for the evidence shape consumed by readiness, not its
+    # contents, research selection, or approval.
+    research = data.get("research")
+    if isinstance(research, dict) and "evidence" in research:
+        evidence = research["evidence"]
+        if isinstance(evidence, list):
+            _stop([f"research.evidence[{i}]: must be an object" for i, item in enumerate(evidence)
+                   if not isinstance(item, dict)])
+        elif not (isinstance(evidence, (str, dict)) and not evidence):
+            raise Problem("research.evidence: must be an array")
     return data, template, spec, base
