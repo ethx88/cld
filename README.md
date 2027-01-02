@@ -344,6 +344,8 @@ Trong object ảnh đúng dạng (chỉ một trong hai selector), `file` phải
 
 `package` (không `--draft`) còn đòi: bằng chứng người mua, chủ dự án đã chọn, không còn ảnh giữ chỗ, mỗi ảnh có `rights`, ảnh đủ 250 dpi, năm in trên bìa khớp năm của lưới, và phiếu duyệt đạt cho đúng bản dựng. Phiếu hết hiệu lực khi đổi bất cứ thứ gì trong file bộ lịch (kể cả `research`, `rights`, `written_by`) hoặc trong file in.
 
+Khi `research` là object và khai `evidence`, dùng mảng các object (ví dụ [] nếu chưa có bằng chứng; bỏ khóa cũng được). Sau các chốt nạp hiện có, lỗi kiểu mảng báo `research.evidence: must be an array`, phần tử không phải object báo tất cả chỉ số `research.evidence[N]: must be an object` (N từ 0), trước check/layout/dựng/ghi. Chuỗi/object rỗng legacy vẫn giữ nguyên byte/dữ liệu hiệu lực; không đổi kiểu research khác, trường thiếu, thứ tự hay nội dung row. Row object chưa đủ nguồn/ngày/nhận xét/hạn chế vẫn báo readiness gaps như trước; không tự thêm bằng chứng/chọn owner/duyệt, không sửa hoặc xác thực nội dung.
+
 Kiểm năm chỉ đọc số 4 chữ số (và dạng `2027-28`) trong chữ bìa trước, bìa sau và chú thích; không đọc `'27`, chữ trong ảnh hay nhãn `events`.
 
 ### Giới hạn: các chốt này dựa trên tự khai

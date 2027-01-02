@@ -267,6 +267,7 @@ def _safe_package_errors(items, spec):
         "set: must be a JSON object",
         "start_month: integer 1..12",
         "size: use an exact text key from the local catalog",
+        "research.evidence: must be an array",
         "holidays: use a list of local holiday IDs, or [] for no holidays",
         "id: lowercase letters, digits and '-' only",
         "back: must be an object", "cover.title: text", "cover.subtitle: text",
@@ -297,6 +298,8 @@ def _safe_package_errors(items, spec):
         elif item.startswith("events: ") and item.endswith(" is not a date (MM-DD or YYYY-MM-DD)"):
             result.append("events: invalid date (MM-DD or YYYY-MM-DD)")
         elif re.fullmatch(r"events\[[0-9]+\]\.label: non-empty text", item):
+            result.append(item)
+        elif re.fullmatch(r"research\.evidence\[(?:0|[1-9][0-9]*)\]: must be an object", item):
             result.append(item)
         elif re.fullmatch(r"research\.evidence\[[0-9]+\]: needs https source, date, observation, limitation", item):
             result.append("research.evidence: needs https source, date, observation, limitation")
