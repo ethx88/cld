@@ -104,9 +104,25 @@ def _manifest(folder, prefix, project, requested_digest=None):
     if not _safe(path):
         raise Problem("artifact: selected build manifest is missing" if requested_digest is not None
                       else "artifact: latest build manifest is missing")
-    manifest = _json(path)
+    duplicate = False
+
+    def pairs(items):
+        nonlocal duplicate
+        value = dict(items)
+        duplicate = duplicate or len(value) != len(items)
+        return value
+
+    # Finish decoding first: syntax/read failures and non-object roots keep
+    # their existing diagnostics. Only generated historical manifests use
+    # this member check; SET and review JSON keep their existing decoder.
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs)
+    except (OSError, ValueError):
+        raise Problem(f"status: cannot read JSON from {path.relative_to(ROOT).as_posix()}")
     if not isinstance(manifest, dict):
         raise Problem("manifest: must be an object")
+    if duplicate:
+        raise Problem("manifest: duplicate JSON field")
     digest = manifest.get("hash")
     if not _full_digest(digest):
         raise Problem("manifest.hash: must be a full lowercase SHA-256 digest")
