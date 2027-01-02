@@ -267,6 +267,7 @@ def _safe_package_errors(items, spec):
         "set: must be a JSON object",
         "start_month: integer 1..12",
         "size: use an exact text key from the local catalog",
+        "holidays: use a list of local holiday IDs, or [] for no holidays",
         "id: lowercase letters, digits and '-' only",
         "back: must be an object", "cover.title: text", "cover.subtitle: text",
         "back.title: text", "back.note: text",
