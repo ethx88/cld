@@ -45,6 +45,7 @@ Chạy từ thư mục gốc: `python3 -B pcal.py ...`. Nói với chủ dự á
 
 - `printer`: nhà in, mặc định `printify`; dữ liệu ở `data/printers/`. Với `dreamship`: template, khổ và điểm còn phải xác nhận ở `docs/dreamship.md`; không có `provider`.
 - `size`: chuỗi key chính xác từ dòng catalog cục bộ đã chọn (ví dụ `"11x8.5"`), không mảng kích thước/object/số/null/boolean. Nếu báo `size: use an exact text key from the local catalog`, chọn key thật; không trim/ép kiểu hay tự đoán khổ. Giữ lựa chọn provider và các chốt kiểm như trước.
+- `holidays`: khai mảng ID ngày lễ từ `data/holidays/`, ví dụ ["us"]; bỏ khóa vẫn mặc định ["us"], [] không nạp ngày lễ (vẫn giữ events). Null/boolean/số báo `holidays: use a list of local holiday IDs, or [] for no holidays`; hỏi/chọn rõ ý muốn, không tự ép kiểu hay suy diễn locale, không sửa ngầm iterable của bộ cũ.
 - `moon_phases`: `true` để vẽ bốn pha trăng chính, mặc định tắt; `moon_timezone` mặc định `America/New_York`. Chỉ bật khi chủ dự án yêu cầu.
 - `months` đúng 12 mục theo **thứ tự của lịch**: mục đầu là tháng bắt đầu.
 - `events`: `MM-DD` lặp mỗi năm, `YYYY-MM-DD` một lần. Nhãn ngắn là chuỗi có nội dung, không boolean/số/list/object hoặc chỉ khoảng trắng; không vừa ô thì build báo lỗi. Giữ nguyên nhãn hợp lệ và thứ tự (không trim/ép kiểu); lỗi `events[N].label: non-empty text` cần sửa rõ sau chốt ngày. Không có sự kiện thì dùng []; không dùng nhãn trắng để mong chỉ tô màu số ngày. Nếu brief cần đánh dấu ngày không chữ, hỏi rõ thay vì tự thêm nhãn.

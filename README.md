@@ -365,6 +365,8 @@ Giá trị `size` phải là chuỗi key chính xác của template cục bộ �
 
 Thêm khổ, mẫu hay nhà in chỉ cần dữ liệu (config và chuẩn), trừ khi bố cục mới thì phải thêm `role` hoặc `layout` trong `printcal/render.py`. Với Printify, nguồn SVG vùng an toàn: `https://printify.com/designer-api/api/v2/blueprints/<mẫu>/<nhà in>`, ảnh ở `https://images.printify.com/<svg id>`. Danh sách ngày lễ: `data/holidays/<tên>.json`.
 
+Với SET mới, chọn rõ `"holidays": ["us"]` (ID file dữ liệu cục bộ) hoặc `"holidays": []` nếu không cần ngày lễ; bỏ khóa **vẫn mặc định ["us"]**. Không suy diễn địa phương của người dùng. Nhãn tĩnh `holidays: use a list of local holiday IDs, or [] for no holidays` từ chối null/boolean/số ngay tại chốt nạp ngày lễ, sau các chốt cấu hình/provider hiện có. Không tự chuyển giá trị thành [] hay mặc định; giữ nguyên xử lý iterable cũ (chuỗi/object/mảng, gồm chuỗi/object rỗng và ID lặp), lỗi ID không có, dữ liệu/hash/nhãn/sự kiện và chốt duyệt. Khuyến nghị dùng mảng ID rõ ràng cho nội dung mới, không sửa bộ cũ ngầm.
+
 ## Vì sao không dùng GPU
 
 Đo ngày 2026-12-30 khi đóng gói nháp hai bộ có sẵn (52 file, khoảng 33 giây): nén PNG khoảng 23 giây, giải mã ảnh khoảng 4 giây, co giãn LANCZOS khoảng 4 giây. Nén PNG và giải mã chạy trên CPU trong Pillow. Co giãn có thể viết lại bằng MLX, nhưng phép tính số thực trên GPU không cho ra đúng từng byte như Pillow, sẽ đổi hash bản dựng và làm mất phiếu duyệt, mà chỉ rút được khoảng một phần mười thời gian.

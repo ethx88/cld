@@ -447,6 +447,8 @@ def load_set(path, year=None, start_month=None):
     provider = str(data.get("provider", ""))
     if provider:
         check_provider(template, printer, str(data["template"]), data["size"], provider)
+    if data["holidays"] is None or isinstance(data["holidays"], (bool, int, float)):
+        raise Problem("holidays: use a list of local holiday IDs, or [] for no holidays")
     dates.load_holidays(data["holidays"])
     dates.event_map(data["events"], [data["year"], data["year"] + 1])
     # Keep existing date/shape diagnostics first. The renderer requires
